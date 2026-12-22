@@ -3,9 +3,10 @@
 import { useState } from 'react'
 import { Button } from '@/app/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/app/components/ui/card'
-import { Label } from '@/app/components/ui/label'
 import { Separator } from '@/app/components/ui/separator'
-import { filterAllowedMediaFiles } from './media-file'
+import { ScrollArea } from '@/app/components/ui/scroll-area'
+import { filterAllowedMediaFiles, getFileExtension } from './media-file'
+import { FileVideo, Play } from 'lucide-react'
 
 interface DropZoneProps {
   onFileSelected: (paths: string[]) => void
@@ -13,6 +14,8 @@ interface DropZoneProps {
   selectedFiles: string[]
   disabled: boolean
 }
+
+const FILE_CARD_SIZE = 20
 
 export function DropZone({ onFileSelected, onFileRemove, selectedFiles, disabled }: DropZoneProps) {
   const [isDragActive, setIsDragActive] = useState(false)
@@ -54,12 +57,7 @@ export function DropZone({ onFileSelected, onFileRemove, selectedFiles, disabled
     }
   }
 
-  const hasSelection = selectedFiles.length > 0
-  const label = hasSelection
-    ? selectedFiles.length === 1
-      ? `Arquivo: ${selectedFiles[0].split('\\').pop() ?? selectedFiles[0]}`
-      : `${selectedFiles.length} arquivos selecionados`
-    : 'nenhum selecionado'
+  const basename = (path: string) => path.split(/[\\/]/).pop() ?? path
 
   return (
     <Card className="border w-full">
@@ -92,16 +90,36 @@ export function DropZone({ onFileSelected, onFileRemove, selectedFiles, disabled
           )}
         </div>
         <Separator orientation="horizontal" className="w-full" />
-        <div className="flex w-full items-center justify-between gap-2">
-          <Label htmlFor="file-path" className="text-sm truncate max-w-[220px]">
-            Arquivo: {label}
-          </Label>
-          {hasSelection && (
-            <Button variant="destructive" size="sm" onClick={onFileRemove} disabled={disabled}>
-              Remover
-            </Button>
-          )}
-        </div>
+        {selectedFiles.length > 0 ? (
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                Selecionados
+              </span>
+              <Button variant="destructive" size="sm" onClick={onFileRemove} disabled={disabled}>
+                Remover todos
+              </Button>
+            </div>
+            <ScrollArea className="h-64 w-full">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2">
+                {selectedFiles.map((path) => (
+                  <div key={path} className="flex flex-col items-center">
+                    <div className="relative size-16 rounded-xl border border-border bg-background flex items-center justify-center">
+                      <FileVideo className="size-6 text-primary" />
+                      <span className="absolute top-1 right-1 text-[9px] font-bold text-muted-foreground uppercase">
+                        .{getFileExtension(path)}
+                      </span>
+                      <Play className="absolute size-4 text-white bg-primary/80 rounded-full" />
+                    </div>
+                    <span className="mt-1.5 text-xs text-muted-foreground truncate w-20 text-center" title={basename(path)}>
+                      {basename(path)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </ScrollArea>
+          </div>
+        ) : null}
         {formatError && <div className="text-xs text-destructive">{formatError}</div>}
       </CardContent>
     </Card>
