@@ -19,6 +19,16 @@ interface DenoiseParams {
 
 type DenoiserStatus = { key: string; params?: Record<string, unknown> }
 
+function formatEta(ms: number): string {
+  const totalSeconds = Math.max(0, Math.round(ms / 1000))
+  const hours = Math.floor(totalSeconds / 3600)
+  const minutes = Math.floor((totalSeconds % 3600) / 60)
+  const seconds = totalSeconds % 60
+  if (hours > 0) return `${hours}h ${minutes}m`
+  if (minutes > 0) return `${minutes}m ${seconds}s`
+  return `${seconds}s`
+}
+
 export function DenoiserPage() {
   const { t } = useTranslation()
   const [selectedFiles, setSelectedFiles] = useState<string[]>([])
@@ -33,11 +43,23 @@ export function DenoiserPage() {
   })
   const [processing, setProcessing] = useState(false)
   const [progress, setProgress] = useState(0)
+  const [eta, setEta] = useState<string | null>(null)
   const progressRef = useRef({ index: 0, total: 0 })
+  const progressStartRef = useRef<number | null>(null)
   const cancelledRef = useRef(false)
   const [status, setStatus] = useState<DenoiserStatus>({ key: 'denoiser.status.select' })
   const statusText = status.params ? t(status.key, status.params) : t(status.key)
   const [meltAvailable, setMeltAvailable] = useState<boolean | null>(null)
+
+  const selectedStatus = useCallback(
+    (count: number): DenoiserStatus =>
+      count === 0
+        ? { key: 'denoiser.status.noFiles' }
+        : count === 1
+          ? { key: 'denoiser.status.oneFile' }
+          : { key: 'denoiser.status.manyFiles', params: { count } },
+    []
+  )
 
   const handleFileSelected = useCallback(
     (items: MediaFileItem[]) => {
@@ -49,13 +71,9 @@ export function DenoiserPage() {
       const nextFiles = Array.from(new Set([...selectedFiles, ...newPaths]))
       setSelectedFiles(nextFiles)
       setProgress(0)
-      setStatus(
-        nextFiles.length === 0
-          ? { key: 'denoiser.status.noFiles' }
-          : nextFiles.length === 1
-            ? { key: 'denoiser.status.oneFile' }
-            : { key: 'denoiser.status.manyFiles', params: { count: nextFiles.length } }
-      )
+      setEta(null)
+      progressStartRef.current = null
+      setStatus(selectedStatus(nextFiles.length))
       items.forEach(({ path, file }) => {
         if (!file || thumbnailUrlsRef.current.has(path) || inFlightRef.current.has(path)) return
         inFlightRef.current.add(path)
@@ -93,15 +111,9 @@ export function DenoiserPage() {
       })
       const next = selectedFiles.filter((p) => p !== path)
       setSelectedFiles(next)
-      setStatus(
-        next.length === 0
-          ? { key: 'denoiser.status.noFiles' }
-          : next.length === 1
-            ? { key: 'denoiser.status.oneFile' }
-            : { key: 'denoiser.status.manyFiles', params: { count: next.length } }
-      )
+      setStatus(selectedStatus(next.length))
     },
-    [selectedFiles, thumbnailUrls]
+    [selectedFiles, thumbnailUrls, selectedStatus]
   )
 
   const handleParamsChange = useCallback((next: DenoiseParams) => {
@@ -113,13 +125,15 @@ export function DenoiserPage() {
 
     setProcessing(true)
     setProgress(0)
+    setEta(null)
+    progressStartRef.current = null
     setStatus({ key: 'denoiser.status.processing' })
     cancelledRef.current = false
     progressRef.current.total = selectedFiles.length
     try {
       for (let i = 0; i < selectedFiles.length; i++) {
         if (cancelledRef.current) {
-          setStatus({ key: 'denoiser.status.cancelled' })
+          setStatus(selectedStatus(selectedFiles.length))
           return
         }
         progressRef.current.index = i
@@ -134,7 +148,7 @@ export function DenoiserPage() {
           vadThreshold: String(params.vadThreshold),
         })
         if (cancelledRef.current) {
-          setStatus({ key: 'denoiser.status.cancelled' })
+          setStatus(selectedStatus(selectedFiles.length))
           return
         }
         const result = await window.videoApi.processVideo({
@@ -147,7 +161,7 @@ export function DenoiserPage() {
           },
         })
         if (cancelledRef.current) {
-          setStatus({ key: 'denoiser.status.cancelled' })
+          setStatus(selectedStatus(selectedFiles.length))
           return
         }
         if (!result.success) {
@@ -164,7 +178,7 @@ export function DenoiserPage() {
         setStatus({ key: 'denoiser.status.completed', params: { count: selectedFiles.length } })
     } catch (err: any) {
       if (cancelledRef.current) {
-        setStatus({ key: 'denoiser.status.cancelled' })
+        setStatus(selectedStatus(selectedFiles.length))
         return
       }
       console.error('[process-video] erro:', err)
@@ -173,6 +187,8 @@ export function DenoiserPage() {
     } finally {
       setProcessing(false)
       progressRef.current.total = 0
+      progressStartRef.current = null
+      setEta(null)
       cancelledRef.current = false
     }
   }, [selectedFiles, processing, params])
@@ -180,6 +196,8 @@ export function DenoiserPage() {
   const handleCancel = useCallback(() => {
     cancelledRef.current = true
     if (window.videoApi?.cancelProcess) window.videoApi.cancelProcess()
+    progressStartRef.current = null
+    setEta(null)
     setStatus({ key: 'denoiser.status.canceling' })
   }, [])
 
@@ -211,7 +229,18 @@ export function DenoiserPage() {
     if (!window.videoApi?.onProcessProgress) return
     return window.videoApi.onProcessProgress((percent) => {
       const { index, total } = progressRef.current
-      setProgress(total > 0 ? ((index + percent / 100) / total) * 100 : percent)
+      const overall = total > 0 ? ((index + percent / 100) / total) * 100 : percent
+      setProgress(overall)
+
+      if (overall <= 0 || overall >= 100) {
+        setEta(null)
+        return
+      }
+      if (progressStartRef.current === null) progressStartRef.current = Date.now()
+      const elapsed = Date.now() - progressStartRef.current
+      if (elapsed < 1500 || overall < 1) return
+      const remainingMs = (elapsed * (100 - overall)) / overall
+      setEta(formatEta(remainingMs))
     })
   }, [])
 
@@ -241,6 +270,7 @@ export function DenoiserPage() {
           onCancel={handleCancel}
           processing={processing}
           progress={progress}
+          eta={eta}
           status={statusText}
           disabled={disabled}
         />
