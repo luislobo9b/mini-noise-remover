@@ -1,0 +1,140 @@
+'use client'
+
+import { useCallback, useState } from 'react'
+import { Input } from '@/app/components/ui/input'
+import { Label } from '@/app/components/ui/label'
+import { Separator } from '@/app/components/ui/separator'
+
+interface RangeNumberInputProps {
+  label: string
+  min: number
+  max: number
+  step: number
+  value: number
+  defaultValue: number
+  suffix: string
+  onChange: (value: number) => void
+  disabled?: boolean
+}
+
+function RangeNumberInput({ label, min, max, step, value, defaultValue, suffix, onChange, disabled }: RangeNumberInputProps) {
+  const [numberValue, setNumberValue] = useState(defaultValue)
+
+  const handleRangeChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const val = Number(e.target.value)
+      setNumberValue(val)
+      onChange(val)
+    },
+    [onChange]
+  )
+
+  const handleNumberChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      const val = Number(e.target.value)
+      if (!isNaN(val) && val >= min && val <= max) {
+        setNumberValue(val)
+        onChange(val)
+      }
+    },
+    [min, max, onChange]
+  )
+
+  const handleNumberBlur = useCallback(
+    (e: React.FocusEvent<HTMLInputElement>) => {
+      const val = Number(e.target.value)
+      if (isNaN(val)) {
+        setNumberValue(value)
+      } else if (val < min) {
+        setNumberValue(min)
+        onChange(min)
+      } else if (val > max) {
+        setNumberValue(max)
+        onChange(max)
+      }
+    },
+    [value, min, max, onChange]
+  )
+
+  return (
+    <div className="flex items-center gap-4">
+      <Label className="w-48 text-sm">{label}</Label>
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={step}
+        value={value}
+        onChange={handleRangeChange}
+        disabled={disabled}
+        className="w-48 h-2 bg-secondary rounded-lg appearance-none cursor-pointer accent-primary"
+      />
+      <Input
+        type="number"
+        value={numberValue}
+        onChange={handleNumberChange}
+        onBlur={handleNumberBlur}
+        min={min}
+        max={max}
+        step={step}
+        className="w-16 text-right"
+        disabled={disabled}
+      />
+      <span className="text-muted-foreground text-sm w-12 text-right">{value}{suffix}</span>
+    </div>
+  )
+}
+
+interface DenoiseParams {
+  vadThreshold: number
+  vadGracePeriod: number
+  retroactiveVadGracePeriod: number
+}
+
+interface ParameterInputsProps {
+  params: DenoiseParams
+  onParamsChange: (params: DenoiseParams) => void
+  disabled: boolean
+}
+
+export function ParameterInputs({ params, onParamsChange, disabled }: ParameterInputsProps) {
+  return (
+    <div className="space-y-3">
+      <RangeNumberInput
+        label="VAD Threshold (%)"
+        min={0}
+        max={99}
+        step={1}
+        value={params.vadThreshold}
+        defaultValue={49}
+        suffix="%"
+        onChange={(v) => onParamsChange({ ...params, vadThreshold: v })}
+        disabled={disabled}
+      />
+      <Separator orientation="horizontal" className="w-full" />
+      <RangeNumberInput
+        label="VAD Grace Period (ms)"
+        min={0}
+        max={1000}
+        step={10}
+        value={params.vadGracePeriod}
+        defaultValue={500}
+        suffix=" ms"
+        onChange={(v) => onParamsChange({ ...params, vadGracePeriod: v })}
+        disabled={disabled}
+      />
+      <Separator orientation="horizontal" className="w-full" />
+      <RangeNumberInput
+        label="Retroactive VAD (ms)"
+        min={0}
+        max={200}
+        step={10}
+        value={params.retroactiveVadGracePeriod}
+        defaultValue={0}
+        suffix=" ms"
+        onChange={(v) => onParamsChange({ ...params, retroactiveVadGracePeriod: v })}
+        disabled={disabled}
+      />
+    </div>
+  )
+}
