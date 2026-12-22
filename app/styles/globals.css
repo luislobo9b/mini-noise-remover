@@ -150,8 +150,9 @@
     scrollbar-gutter: stable;
   }
   [data-slot="scroll-area-thumb"] {
-    background-color: var(--muted);
-    border: 2px solid transparent;
-    background-clip: padding-box;
+    background-color: var(--border-bright) !important;
+    border: 2px solid transparent !important;
+    background-clip: padding-box !important;
+    min-height: 24px !important;
   }
 }
