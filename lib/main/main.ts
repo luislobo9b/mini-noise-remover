@@ -276,13 +276,14 @@ ipcMain.handle(
     const lastDot = input.lastIndexOf('.')
     const lastSep = Math.max(input.lastIndexOf('/'), input.lastIndexOf('\\'))
     const base = lastSep !== -1 ? input.slice(lastSep + 1) : input
+    const name = lastDot > lastSep ? base.slice(0, lastDot - (lastSep + 1)) : base
     const ext = lastDot > lastSep ? base.slice(lastDot - (lastSep + 1)) : ''
     const dir = lastSep !== -1 ? input.slice(0, lastSep + 1) : input.endsWith('\\') || input.endsWith('/') ? input : input + '\\'
     let counter = 0
-    let candidate = `${dir}denoised-${vadThreshold}${ext}`
+    let candidate = `${dir}${name}_denoised_${vadThreshold}${ext}`
     while (existsSync(candidate)) {
       counter += 1
-      candidate = `${dir}denoised-${vadThreshold} (${counter})${ext}`
+      candidate = `${dir}${name}_denoised_${vadThreshold} (${counter})${ext}`
     }
     return candidate
   }
