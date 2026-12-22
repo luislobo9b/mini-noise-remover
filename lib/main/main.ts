@@ -7,6 +7,7 @@ import { registerResourcesProtocol } from './protocols'
 import { spawn, type ChildProcess } from 'child_process'
 import { join, resolve as pathResolve } from 'path'
 import { copyFileSync, existsSync, unlinkSync, rmSync, mkdtempSync } from 'fs'
+import { readFile as readFileAsync } from 'fs/promises'
 import { tmpdir } from 'os'
 import { randomUUID } from 'crypto'
 import { registerMediaProtocol, registerMediaFile } from './protocols'
@@ -312,6 +313,15 @@ ipcMain.handle('open-file-dialog', async () => {
     return result.filePaths
   }
   return null
+})
+
+ipcMain.handle('read-file-blob', async (_event, filePath: string) => {
+  try {
+    const buf = await readFileAsync(filePath)
+    return new Uint8Array(buf)
+  } catch {
+    return null
+  }
 })
 
 ipcMain.handle(

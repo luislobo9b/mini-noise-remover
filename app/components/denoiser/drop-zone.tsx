@@ -5,17 +5,18 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '@/app/components/ui/button'
 import { Separator } from '@/app/components/ui/separator'
 import { ScrollArea } from '@/app/components/ui/scroll-area'
-import { filterAllowedMediaFiles, getFileExtension } from './media-file'
+import { getAllowedMediaItems, getFileExtension, MediaFileItem } from './media-file'
 import { FileVideo, X } from 'lucide-react'
 
 interface DropZoneProps {
-  onFileSelected: (paths: string[]) => void
+  onFileSelected: (items: MediaFileItem[]) => void
   onFileRemove: (path: string) => void
   selectedFiles: string[]
+  thumbnailUrls: Map<string, string>
   disabled: boolean
 }
 
-export function DropZone({ onFileSelected, onFileRemove, selectedFiles, disabled }: DropZoneProps) {
+export function DropZone({ onFileSelected, onFileRemove, selectedFiles, thumbnailUrls, disabled }: DropZoneProps) {
   const { t } = useTranslation()
   const [isDragActive, setIsDragActive] = useState(false)
   const [formatError, setFormatError] = useState<string | null>(null)
@@ -38,23 +39,34 @@ export function DropZone({ onFileSelected, onFileRemove, selectedFiles, disabled
     if (!files.length) return
     const getPaths = window.videoApi?.getPathsForFiles
     const paths = getPaths ? getPaths(files) : []
-    const valid = filterAllowedMediaFiles(paths)
-    if (valid.length) {
+    console.log('[drop-zone] drop:', files.map((f) => f.name), 'paths:', paths)
+    const items = getAllowedMediaItems(files, paths)
+    console.log('[drop-zone] items validos:', items.length)
+    if (items.length) {
       setFormatError(null)
-      onFileSelected(valid)
+      onFileSelected(items)
     } else if (paths.length) {
       setFormatError(t('denoiser.drop.unsupported'))
     }
   }
 
   const handleBrowse = async () => {
-    if (window.videoApi?.openFileDialog) {
-      const paths = await window.videoApi.openFileDialog()
-      if (paths) {
-        setFormatError(null)
-        onFileSelected(paths)
+    if (!window.videoApi?.openFileDialog || !window.videoApi?.readFileAsBlob) return
+    const paths = await window.videoApi.openFileDialog()
+    if (!paths?.length) return
+    setFormatError(null)
+    const items: MediaFileItem[] = []
+    for (const path of paths) {
+      try {
+        const data = await window.videoApi.readFileAsBlob(path)
+        if (!data) continue
+        const name = path.split(/[\\/]/).pop() ?? path
+        items.push({ path, file: new File([data as unknown as ArrayBuffer], name) })
+      } catch {
+        continue
       }
     }
+    onFileSelected(items)
   }
 
   const basename = (path: string) => path.split(/[\\/]/).pop() ?? path
@@ -91,6 +103,8 @@ export function DropZone({ onFileSelected, onFileRemove, selectedFiles, disabled
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2">
                 {selectedFiles.map((path) => {
                   const isHovered = hoveredFile === path
+                  const thumbnailUrl = thumbnailUrls.get(path)
+                  console.log('[drop-zone] render item:', path, 'thumbnail?', !!thumbnailUrl)
                   return (
                     <div
                       key={path}
@@ -99,7 +113,16 @@ export function DropZone({ onFileSelected, onFileRemove, selectedFiles, disabled
                       onMouseLeave={() => setHoveredFile(null)}
                     >
                       <div className="relative w-32 h-32 rounded-xl border border-border bg-background flex items-center justify-center">
-                        <FileVideo className="size-16 text-primary" />
+                        {thumbnailUrl ? (
+                          <img
+                            src={thumbnailUrl}
+                            alt=""
+                            className="w-full h-full object-contain rounded-xl"
+                            decoding="async"
+                          />
+                        ) : (
+                          <FileVideo className="size-16 text-primary" />
+                        )}
                         <span className="absolute bottom-1 right-1 text-[11px] font-bold text-muted-foreground uppercase">
                           .{getFileExtension(path)}
                         </span>

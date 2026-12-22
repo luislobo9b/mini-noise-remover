@@ -14,3 +14,25 @@ export function isAllowedMediaFile(path: string): boolean {
 export function filterAllowedMediaFiles(paths: string[]): string[] {
   return paths.filter(isAllowedMediaFile)
 }
+
+export interface MediaFileItem {
+  path: string
+  file: File | null
+}
+
+export function getAllowedMediaItems(files: File[], paths?: string[]): MediaFileItem[] {
+  const resolved =
+    paths && paths.length > 0
+      ? paths
+      : typeof window !== 'undefined'
+        ? (window.videoApi?.getPathsForFiles?.(files) ?? [])
+        : []
+  const items: MediaFileItem[] = []
+  files.forEach((file, index) => {
+    const path = resolved[index]
+    if (path && isAllowedMediaFile(path)) {
+      items.push({ path, file })
+    }
+  })
+  return items
+}

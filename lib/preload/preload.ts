@@ -24,6 +24,7 @@ contextBridge.exposeInMainWorld('videoApi', {
     ipcRenderer.invoke('resolve-output-path', payload),
   getPathsForFiles: (files: File[]) =>
     files.map((f) => webUtils.getPathForFile(f)).filter((p): p is string => Boolean(p)),
+  readFileAsBlob: (path: string) => ipcRenderer.invoke('read-file-blob', path),
   // Sinaliza o renderer quando o fechamento da janela é barrado por um processo em andamento,
   // para que o modal de confirmação (shadcn) seja exibido em vez do modal nativo do Windows.
   onClosePending: (callback: () => void) => {

@@ -8,7 +8,8 @@ import { ParameterInputs } from './parameter-inputs'
 import { ProcessSection } from './process-section'
 import { CloseConfirmationDialog } from './close-confirmation-dialog'
 import { Separator } from '@/app/components/ui/separator'
-import { filterAllowedMediaFiles } from './media-file'
+import { MediaFileItem } from './media-file'
+import { extractThumbnail } from '@/app/lib/thumbnail'
 
 interface DenoiseParams {
   vadThreshold: number
@@ -19,6 +20,10 @@ interface DenoiseParams {
 export function DenoiserPage() {
   const { t } = useTranslation()
   const [selectedFiles, setSelectedFiles] = useState<string[]>([])
+  const [thumbnailUrls, setThumbnailUrls] = useState<Map<string, string>>(new Map())
+  const thumbnailUrlsRef = useRef(thumbnailUrls)
+  thumbnailUrlsRef.current = thumbnailUrls
+  const inFlightRef = useRef<Set<string>>(new Set())
   const [params, setParams] = useState<DenoiseParams>({
     vadThreshold: 49,
     vadGracePeriod: 500,
@@ -32,9 +37,11 @@ export function DenoiserPage() {
   const [meltAvailable, setMeltAvailable] = useState<boolean | null>(null)
 
   const handleFileSelected = useCallback(
-    (paths: string[]) => {
+    (items: MediaFileItem[]) => {
+      console.log('[denoiser] handleFileSelected:', items.map((i) => i.path))
+      const newPaths = items.map((item) => item.path)
       setSelectedFiles((prev) => {
-        const next = Array.from(new Set([...prev, ...paths]))
+        const next = Array.from(new Set([...prev, ...newPaths]))
         setProgress(0)
         setStatus(
           next.length === 0
@@ -45,14 +52,40 @@ export function DenoiserPage() {
         )
         return next
       })
+      items.forEach(({ path, file }) => {
+        if (!file || thumbnailUrlsRef.current.has(path) || inFlightRef.current.has(path)) return
+        inFlightRef.current.add(path)
+        extractThumbnail(file).then((result) => {
+          inFlightRef.current.delete(path)
+          if (result) {
+            console.log('[thumbnail] definida para', path, 'fonte=', result.source)
+            setThumbnailUrls((prev) => {
+              const next = new Map(prev)
+              next.set(path, result.url)
+              return next
+            })
+          } else {
+            console.log('[thumbnail] nenhuma thumbnail para', path)
+          }
+        }).catch((err) => {
+          inFlightRef.current.delete(path)
+          console.error('[thumbnail] erro ao extrair', path, err)
+        })
+      })
     },
     [t]
   )
 
   const handleFileRemove = useCallback((path: string) => {
+    const url = thumbnailUrls.get(path)
+    if (url) URL.revokeObjectURL(url)
+    setThumbnailUrls((prev) => {
+      const next = new Map(prev)
+      next.delete(path)
+      return next
+    })
     const next = selectedFiles.filter((p) => p !== path)
     setSelectedFiles(next)
-    setProgress(0)
     setStatus(
       next.length === 0
         ? t('denoiser.status.noFiles')
@@ -60,7 +93,7 @@ export function DenoiserPage() {
           ? t('denoiser.status.oneFile')
           : t('denoiser.status.manyFiles', { count: next.length })
     )
-  }, [selectedFiles, t])
+  }, [selectedFiles, thumbnailUrls, t])
 
   const handleParamsChange = useCallback((next: DenoiseParams) => {
     setParams(next)
@@ -132,34 +165,6 @@ export function DenoiserPage() {
     setStatus(t('denoiser.status.canceling'))
   }, [t])
 
-  // Captura drag & drop de arquivos vindos do sistema (explorador de arquivos) em qualquer ponto da janela.
-  // O Electron tenta navegar para o arquivo ao soltar; preventDefault impede isso e permite ler o caminho.
-  useEffect(() => {
-    const onDragOver = (e: DragEvent) => {
-      e.preventDefault()
-    }
-    const onDrop = (e: DragEvent) => {
-      e.preventDefault()
-      if (!e.dataTransfer) return
-      const files = Array.from(e.dataTransfer.files ?? [])
-      if (!files.length) return
-      const getPaths = window.videoApi?.getPathsForFiles
-      const paths = getPaths ? getPaths(files) : []
-      const valid = filterAllowedMediaFiles(paths)
-      if (valid.length) {
-        handleFileSelected(valid)
-      } else if (paths.length) {
-        setStatus(t('denoiser.drop.unsupported'))
-      }
-    }
-    window.addEventListener('dragover', onDragOver)
-    window.addEventListener('drop', onDrop)
-    return () => {
-      window.removeEventListener('dragover', onDragOver)
-      window.removeEventListener('drop', onDrop)
-    }
-  }, [handleFileSelected, t])
-
   // Aviso ao fechar com processos em andamento.
   useEffect(() => {
     const handler = (e: BeforeUnloadEvent) => {
@@ -174,6 +179,13 @@ export function DenoiserPage() {
   useEffect(() => {
     if (!window.videoApi?.checkMelt) return
     window.videoApi.checkMelt().then((r) => setMeltAvailable(r.available))
+  }, [])
+
+  // Libera as URLs de thumbnail apenas ao desmontar o componente.
+  useEffect(() => {
+    return () => {
+      thumbnailUrls.forEach((url) => URL.revokeObjectURL(url))
+    }
   }, [])
 
   // Recebe o progresso do melt e o converte em progresso global do lote.
@@ -200,6 +212,7 @@ export function DenoiserPage() {
           onFileSelected={handleFileSelected}
           onFileRemove={handleFileRemove}
           selectedFiles={selectedFiles}
+          thumbnailUrls={thumbnailUrls}
           disabled={processing}
         />
         <Separator orientation="horizontal" className="w-full" />
