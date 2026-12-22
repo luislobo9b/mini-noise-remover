@@ -77,7 +77,7 @@ export function DropZone({ onFileSelected, onFileRemove, selectedFile, disabled 
           )}
         </div>
         <Separator orientation="horizontal" className="w-full" />
-        <div className="flex items-center gap-2 w-full">
+        <div className="flex w-full items-center justify-between gap-2">
           <Label htmlFor="file-path" className="text-sm truncate max-w-[220px]">
             Arquivo: {selectedFile ? (selectedFile.split('\\').pop() ?? selectedFile) : 'nenhum selecionado'}
           </Label>

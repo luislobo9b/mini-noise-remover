@@ -77,7 +77,7 @@ function RangeNumberInput({
         value={value}
         onChange={handleRangeChange}
         disabled={disabled}
-        className="w-48 h-2 bg-input rounded-lg appearance-none cursor-pointer accent-primary"
+        className="w-64 h-2 bg-input rounded-lg appearance-none cursor-pointer accent-primary"
       />
       <Input
         type="number"
@@ -87,7 +87,7 @@ function RangeNumberInput({
         min={min}
         max={max}
         step={step}
-        className="w-16 text-right"
+        className="w-20 text-right"
         disabled={disabled}
       />
       <span className="text-muted-foreground text-sm w-12 text-right">
