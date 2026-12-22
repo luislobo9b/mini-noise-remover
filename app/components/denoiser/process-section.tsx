@@ -23,7 +23,7 @@ export function ProcessSection({ onProcess, processing, progress, status, disabl
           {processing ? (
             <span className="relative z-10 flex items-center justify-center gap-2">
               <Loader2 className="size-4 animate-spin" />
-              <span>{progress}%</span>
+              <span className="w-[75px] text-left">{progress}%</span>
             </span>
           ) : (
             'Processar'
