@@ -24,6 +24,9 @@ export function Titlebar({ title = 'Electron React App' }: { title?: string }) {
         e.preventDefault()
         toggleMenu()
       }
+      if (e.key === 'F12') {
+        conveyor.web.toggleDevtools()
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
