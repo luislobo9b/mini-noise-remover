@@ -28,6 +28,7 @@ export function DenoiserPage() {
   const handleFileSelected = useCallback(
     (path: string) => {
       setSelectedFile(path)
+      setProgress(0)
       setStatus('Arquivo selecionado. Pronto para processar.')
     },
     []
@@ -35,6 +36,7 @@ export function DenoiserPage() {
 
   const handleFileRemove = useCallback(() => {
     setSelectedFile(null)
+    setProgress(0)
     setStatus('Nenhum arquivo selecionado.')
   }, [])
 
