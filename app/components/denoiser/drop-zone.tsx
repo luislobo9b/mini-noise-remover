@@ -62,7 +62,6 @@ export function DropZone({ onFileSelected, onFileRemove, selectedFiles, disabled
       <div className="flex items-center gap-1">
         <span className="text-sm font-medium">Arquivo de entrada</span>
       </div>
-      <span className="text-sm text-muted-foreground">Clique na área ou solte um ou mais arquivos de vídeo ou áudio.</span>
       <div
         onClick={handleBrowse}
         onDragOver={handleDragOver}
@@ -81,7 +80,8 @@ export function DropZone({ onFileSelected, onFileRemove, selectedFiles, disabled
             </>
           ) : (
             <>
-              <span className="text-muted-foreground text-sm">Área de drag &amp; drop</span>
+              <span className="text-muted-foreground text-sm">Clique na área ou solte um ou mais arquivos de vídeo ou áudio.</span>
+              <span className="text-muted-foreground text-sm mt-1">Área de drag &amp; drop</span>
               <span className="text-muted-foreground text-sm mt-1">video/*, audio/*</span>
             </>
           )}
