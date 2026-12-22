@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils'
 import { useWindowStore } from './window-store'
 import { useThemeStore, type Theme } from './theme-store'
 import { TitlebarMenu } from './titlebar-menu'
+import projectIcon from '@/resources/build/icon.png'
 
 /**
  * Custom window titlebar: core shell chrome, styled with Tailwind on the theme tokens (no legacy
@@ -34,6 +35,7 @@ export function Titlebar({ title = 'Mini Noise Remover'  }: { title?: string }) 
       )}
     >
       <div className="flex items-center gap-2.5 pl-3 [-webkit-app-region:no-drag]">
+        {!isMac && <img src={projectIcon} alt="Icone" className="h-[22px]" />}
         {menuVisible && <TitlebarMenu />}
       </div>
 
