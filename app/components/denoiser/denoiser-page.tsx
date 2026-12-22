@@ -17,6 +17,8 @@ interface DenoiseParams {
   retroactiveVadGracePeriod: number
 }
 
+type DenoiserStatus = { key: string; params?: Record<string, unknown> }
+
 export function DenoiserPage() {
   const { t } = useTranslation()
   const [selectedFiles, setSelectedFiles] = useState<string[]>([])
@@ -33,67 +35,74 @@ export function DenoiserPage() {
   const [progress, setProgress] = useState(0)
   const progressRef = useRef({ index: 0, total: 0 })
   const cancelledRef = useRef(false)
-  const [status, setStatus] = useState(t('denoiser.status.select'))
+  const [status, setStatus] = useState<DenoiserStatus>({ key: 'denoiser.status.select' })
+  const statusText = status.params ? t(status.key, status.params) : t(status.key)
   const [meltAvailable, setMeltAvailable] = useState<boolean | null>(null)
 
   const handleFileSelected = useCallback(
     (items: MediaFileItem[]) => {
-      console.log('[denoiser] handleFileSelected:', items.map((i) => i.path))
+      console.log(
+        '[denoiser] handleFileSelected:',
+        items.map((i) => i.path)
+      )
       const newPaths = items.map((item) => item.path)
-      setSelectedFiles((prev) => {
-        const next = Array.from(new Set([...prev, ...newPaths]))
-        setProgress(0)
-        setStatus(
-          next.length === 0
-            ? t('denoiser.status.noFiles')
-            : next.length === 1
-              ? t('denoiser.status.oneFile')
-              : t('denoiser.status.manyFiles', { count: next.length })
-        )
-        return next
-      })
+      const nextFiles = Array.from(new Set([...selectedFiles, ...newPaths]))
+      setSelectedFiles(nextFiles)
+      setProgress(0)
+      setStatus(
+        nextFiles.length === 0
+          ? { key: 'denoiser.status.noFiles' }
+          : nextFiles.length === 1
+            ? { key: 'denoiser.status.oneFile' }
+            : { key: 'denoiser.status.manyFiles', params: { count: nextFiles.length } }
+      )
       items.forEach(({ path, file }) => {
         if (!file || thumbnailUrlsRef.current.has(path) || inFlightRef.current.has(path)) return
         inFlightRef.current.add(path)
-        extractThumbnail(file).then((result) => {
-          inFlightRef.current.delete(path)
-          if (result) {
-            console.log('[thumbnail] definida para', path, 'fonte=', result.source)
-            setThumbnailUrls((prev) => {
-              const next = new Map(prev)
-              next.set(path, result.url)
-              return next
-            })
-          } else {
-            console.log('[thumbnail] nenhuma thumbnail para', path)
-          }
-        }).catch((err) => {
-          inFlightRef.current.delete(path)
-          console.error('[thumbnail] erro ao extrair', path, err)
-        })
+        extractThumbnail(file)
+          .then((result) => {
+            inFlightRef.current.delete(path)
+            if (result) {
+              console.log('[thumbnail] definida para', path, 'fonte=', result.source)
+              setThumbnailUrls((prev) => {
+                const next = new Map(prev)
+                next.set(path, result.url)
+                return next
+              })
+            } else {
+              console.log('[thumbnail] nenhuma thumbnail para', path)
+            }
+          })
+          .catch((err) => {
+            inFlightRef.current.delete(path)
+            console.error('[thumbnail] erro ao extrair', path, err)
+          })
       })
     },
-    [t]
+    [selectedFiles]
   )
 
-  const handleFileRemove = useCallback((path: string) => {
-    const url = thumbnailUrls.get(path)
-    if (url) URL.revokeObjectURL(url)
-    setThumbnailUrls((prev) => {
-      const next = new Map(prev)
-      next.delete(path)
-      return next
-    })
-    const next = selectedFiles.filter((p) => p !== path)
-    setSelectedFiles(next)
-    setStatus(
-      next.length === 0
-        ? t('denoiser.status.noFiles')
-        : next.length === 1
-          ? t('denoiser.status.oneFile')
-          : t('denoiser.status.manyFiles', { count: next.length })
-    )
-  }, [selectedFiles, thumbnailUrls, t])
+  const handleFileRemove = useCallback(
+    (path: string) => {
+      const url = thumbnailUrls.get(path)
+      if (url) URL.revokeObjectURL(url)
+      setThumbnailUrls((prev) => {
+        const next = new Map(prev)
+        next.delete(path)
+        return next
+      })
+      const next = selectedFiles.filter((p) => p !== path)
+      setSelectedFiles(next)
+      setStatus(
+        next.length === 0
+          ? { key: 'denoiser.status.noFiles' }
+          : next.length === 1
+            ? { key: 'denoiser.status.oneFile' }
+            : { key: 'denoiser.status.manyFiles', params: { count: next.length } }
+      )
+    },
+    [selectedFiles, thumbnailUrls]
+  )
 
   const handleParamsChange = useCallback((next: DenoiseParams) => {
     setParams(next)
@@ -104,25 +113,28 @@ export function DenoiserPage() {
 
     setProcessing(true)
     setProgress(0)
-    setStatus(t('denoiser.status.processing'))
+    setStatus({ key: 'denoiser.status.processing' })
     cancelledRef.current = false
     progressRef.current.total = selectedFiles.length
     try {
       for (let i = 0; i < selectedFiles.length; i++) {
         if (cancelledRef.current) {
-          setStatus(t('denoiser.status.cancelled'))
+          setStatus({ key: 'denoiser.status.cancelled' })
           return
         }
         progressRef.current.index = i
         setProgress((i / selectedFiles.length) * 100)
         const input = selectedFiles[i]
-        setStatus(t('denoiser.status.processingFile', { current: i + 1, total: selectedFiles.length }))
+        setStatus({
+          key: 'denoiser.status.processingFile',
+          params: { current: i + 1, total: selectedFiles.length },
+        })
         const output = await window.videoApi.resolveOutputPath({
           input,
           vadThreshold: String(params.vadThreshold),
         })
         if (cancelledRef.current) {
-          setStatus(t('denoiser.status.cancelled'))
+          setStatus({ key: 'denoiser.status.cancelled' })
           return
         }
         const result = await window.videoApi.processVideo({
@@ -135,35 +147,41 @@ export function DenoiserPage() {
           },
         })
         if (cancelledRef.current) {
-          setStatus(t('denoiser.status.cancelled'))
+          setStatus({ key: 'denoiser.status.cancelled' })
           return
         }
         if (!result.success) {
-          throw new Error(result.error ?? t('denoiser.status.failed'))
+          setStatus(
+            result.error
+              ? { key: 'denoiser.status.error', params: { msg: result.error } }
+              : { key: 'denoiser.status.failed' }
+          )
+          return
         }
         setProgress(((i + 1) / selectedFiles.length) * 100)
       }
-      if (!cancelledRef.current) setStatus(t('denoiser.status.completed', { count: selectedFiles.length }))
+      if (!cancelledRef.current)
+        setStatus({ key: 'denoiser.status.completed', params: { count: selectedFiles.length } })
     } catch (err: any) {
       if (cancelledRef.current) {
-        setStatus(t('denoiser.status.cancelled'))
+        setStatus({ key: 'denoiser.status.cancelled' })
         return
       }
       console.error('[process-video] erro:', err)
       const errorMsg = err?.error || err?.message || String(err)
-      setStatus(t('denoiser.status.error', { msg: errorMsg }))
+      setStatus({ key: 'denoiser.status.error', params: { msg: errorMsg } })
     } finally {
       setProcessing(false)
       progressRef.current.total = 0
       cancelledRef.current = false
     }
-  }, [selectedFiles, processing, params, t])
+  }, [selectedFiles, processing, params])
 
   const handleCancel = useCallback(() => {
     cancelledRef.current = true
     if (window.videoApi?.cancelProcess) window.videoApi.cancelProcess()
-    setStatus(t('denoiser.status.canceling'))
-  }, [t])
+    setStatus({ key: 'denoiser.status.canceling' })
+  }, [])
 
   // Aviso ao fechar com processos em andamento.
   useEffect(() => {
@@ -223,7 +241,7 @@ export function DenoiserPage() {
           onCancel={handleCancel}
           processing={processing}
           progress={progress}
-          status={status}
+          status={statusText}
           disabled={disabled}
         />
       </div>
