@@ -66,7 +66,7 @@ export function DropZone({ onFileSelected, onFileRemove, selectedFiles, disabled
         onDrop={handleDrop}
         className={`
           border-2 border-dashed rounded-lg p-8 flex flex-col items-center justify-center text-center transition-all duration-200
-          ${isDragActive ? 'bg-accent border-accent-foreground' : 'bg-secondary border-border hover:border-primary'}
+          ${formatError ? 'border-destructive' : isDragActive ? 'bg-accent border-accent-foreground' : 'bg-secondary border-border hover:border-primary'}
           ${disabled ? 'opacity-50 pointer-events-none' : 'cursor-pointer'}
         `}
       >
@@ -115,7 +115,7 @@ export function DropZone({ onFileSelected, onFileRemove, selectedFiles, disabled
                           </Button>
                         )}
                       </div>
-                      <span className="mt-1.5 text-xs text-muted-foreground text-center break-words w-full" title={basename(path)}>
+                      <span className="mt-1.5 text-sm text-muted-foreground text-center break-words w-full" title={basename(path)}>
                         {basename(path)}
                       </span>
                     </div>
@@ -125,7 +125,7 @@ export function DropZone({ onFileSelected, onFileRemove, selectedFiles, disabled
             </ScrollArea>
           </div>
         ) : null}
-        {formatError && <div className="text-xs text-destructive">{formatError}</div>}
+        {formatError && <p className="text-sm text-destructive">{formatError}</p>}
       </div>
   )
 }
