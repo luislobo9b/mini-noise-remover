@@ -30,10 +30,11 @@ export function DropZone({ onFileSelected, onFileRemove, selectedFiles, disabled
     e.preventDefault()
     setIsDragActive(false)
     const files = Array.from(e.dataTransfer.files ?? [])
-      .map((f) => (f as File & { path?: string }).path)
-      .filter((p): p is string => Boolean(p))
-    if (files.length) {
-      onFileSelected(files)
+    if (!files.length) return
+    const getPaths = window.videoApi?.getPathsForFiles
+    const paths = getPaths ? getPaths(files) : []
+    if (paths.length) {
+      onFileSelected(paths)
     }
   }
 

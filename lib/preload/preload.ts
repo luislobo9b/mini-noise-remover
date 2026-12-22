@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
+import { contextBridge, ipcRenderer, webUtils, type IpcRendererEvent } from 'electron'
 import { exposeConveyor } from 'electron-conveyor/preload'
 
 // Expose the minimal conveyor bridge (invoke + subscribe) to the renderer.
@@ -22,4 +22,6 @@ contextBridge.exposeInMainWorld('videoApi', {
   saveResult: (outputPath: string) => ipcRenderer.invoke('save-result', { outputPath }),
   resolveOutputPath: (payload: { input: string; vadThreshold: string }) =>
     ipcRenderer.invoke('resolve-output-path', payload),
+  getPathsForFiles: (files: File[]) =>
+    files.map((f) => webUtils.getPathForFile(f)).filter((p): p is string => Boolean(p)),
 })

@@ -96,9 +96,10 @@ export function DenoiserPage() {
     const onDrop = (e: DragEvent) => {
       e.preventDefault()
       if (!e.dataTransfer) return
-      const paths = Array.from(e.dataTransfer.files ?? [])
-        .map((f) => (f as File & { path?: string }).path)
-        .filter((p): p is string => Boolean(p))
+      const files = Array.from(e.dataTransfer.files ?? [])
+      if (!files.length) return
+      const getPaths = window.videoApi?.getPathsForFiles
+      const paths = getPaths ? getPaths(files) : []
       if (paths.length) {
         handleFileSelected(paths)
       }
