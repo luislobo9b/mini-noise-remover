@@ -1,15 +1,14 @@
 import { WindowFrame } from './shell'
+import { ScrollArea } from './components/ui/scroll-area'
 import { Welcome } from './components/welcome'
 import './styles/app.css'
 
-/**
- * App root. `<Welcome />` is the starter tour and the only thing here that is meant to go: drop the
- * line and delete `components/welcome`, and this is an empty window with the shell still around it.
- */
 export default function App() {
   return (
-    <WindowFrame title="Electron React App">
-      <Welcome />
+    <WindowFrame title="Supressor de Ruído para Voz">
+      <ScrollArea className="h-full">
+        <Welcome />
+      </ScrollArea>
     </WindowFrame>
   )
 }

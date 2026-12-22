@@ -1,7 +1,41 @@
-import { app, BrowserWindow } from 'electron'
+import { app, BrowserWindow, ipcMain } from 'electron'
 import { electronApp, optimizer } from '@electron-toolkit/utils'
 import { openAppWindow } from './app'
 import { registerResourcesProtocol } from './protocols'
+import { spawn } from 'child_process'
+
+interface DenoiseParams {
+  vadThreshold: string
+  vadGracePeriod: string
+  retroactiveVadGracePeriod: string
+}
+
+ipcMain.handle(
+  'process-video',
+  async (_, { input, output, params }: { input: string; output: string; params: DenoiseParams }) => {
+    return new Promise<{ success: boolean; output?: string; error?: string }>((resolve, reject) => {
+      const args = [
+        '-filter',
+        'ladspa.9354877',
+        `2=${params.vadThreshold}`,
+        `3=${params.vadGracePeriod}`,
+        `4=${params.retroactiveVadGracePeriod}`,
+        '-consumer',
+        'avformat:' + output,
+        input,
+      ]
+      const proc = spawn('melt', args)
+      let errOutput = ''
+      proc.stderr.on('data', (d) => {
+        errOutput += d.toString()
+      })
+      proc.on('close', (code) => {
+        if (code === 0) resolve({ success: true, output })
+        else reject({ success: false, error: errOutput || `exit code ${code}` })
+      })
+    })
+  }
+)
 
 // Chromium only auto-detects a keyring on desktops it recognizes, so on anything else (Hyprland,
 // sway, bare WMs) safeStorage silently degrades to `basic_text` and reports itself unavailable.
