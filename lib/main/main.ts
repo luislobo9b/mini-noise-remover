@@ -4,7 +4,9 @@ import { openAppWindow } from './app'
 import { registerResourcesProtocol } from './protocols'
 import { spawn } from 'child_process'
 import { join } from 'path'
-import { existsSync } from 'fs'
+import { copyFileSync, existsSync, unlinkSync, rmSync, mkdtempSync } from 'fs'
+import { tmpdir } from 'os'
+import { randomUUID } from 'crypto'
 
 interface DenoiseParams {
   vadThreshold: string
@@ -87,12 +89,63 @@ function serializeError(err: unknown): string {
   return String(err)
 }
 
+function isNonAscii(s: string): boolean {
+  for (let i = 0; i < s.length; i++) {
+    if (s.charCodeAt(i) > 127) return true
+  }
+  return false
+}
+
+function makeTempPath(suffix: string): string {
+  const dir = mkdtempSync(join(tmpdir(), 'denoiser-'))
+  return join(dir, `${randomUUID()}${suffix}`)
+}
+
 ipcMain.handle(
   'process-video',
   async (_, { input, output, params }: { input: string; output: string; params: DenoiseParams }) => {
     const meltBin = findMelt()
     console.log(`[process-video] input=${input} output=${output} params=${JSON.stringify(params)}`)
     return new Promise<{ success: boolean; output?: string; error?: string }>((resolve, reject) => {
+      const tempDir = mkdtempSync(join(tmpdir(), 'denoiser-'))
+      let tempInput = input
+      let tempOutput = output
+      const cleanup = () => {
+        try {
+          unlinkSync(tempInput)
+        } catch {
+          /* ignorar falha de limpeza */
+        }
+        try {
+          unlinkSync(tempOutput)
+        } catch {
+          /* ignorar falha de limpeza */
+        }
+        try {
+          rmSync(tempDir, { recursive: true, force: true })
+        } catch {
+          /* ignorar falha de limpeza */
+        }
+      }
+
+      // Se o caminho tiver caracteres não-ASCII (acentos), cria cópias temporárias sem acento
+      // para evitar problemas de encoding no Windows com spawn()
+      if (isNonAscii(input) || isNonAscii(output)) {
+        const inputExt = input.slice(input.lastIndexOf('.'))
+        const outputExt = output.slice(output.lastIndexOf('.'))
+        tempInput = makeTempPath(inputExt)
+        tempOutput = makeTempPath(outputExt)
+        try {
+          copyFileSync(input, tempInput)
+        } catch (err) {
+          cleanup()
+          const msg = `Não foi possível ler o arquivo de entrada: ${serializeError(err)}`
+          console.error('[process-video] copy input error:', msg)
+          reject({ success: false, error: msg })
+          return
+        }
+      }
+
       const baseArgs = [
         '-filter',
         'ladspa.9354877',
@@ -100,54 +153,49 @@ ipcMain.handle(
         `3=${params.vadGracePeriod}`,
         `4=${params.retroactiveVadGracePeriod}`,
         '-consumer',
-        'avformat:' + output,
-        input,
+        'avformat:' + tempOutput,
+        tempInput,
       ]
 
-      // No Windows, o caractere especial (ex: "ã") precisa da code page UTF-8 (65001)
-      // para ser lido corretamente pelo melt. Tenta direto, e se falhar, envolve em
-      // cmd /c chcp 65001 para forçar UTF-8.
-      const trySpawn = (useCmdWrapper: boolean) => {
-        const args = useCmdWrapper ? ['/c', `chcp 65001 >nul & "${meltBin}"`, ...baseArgs] : baseArgs
-        const bin = useCmdWrapper ? 'cmd.exe' : meltBin
-        const proc = spawn(bin, args, {
-          env: {
-            ...process.env,
-            LADSPA_PATH: ladspaPath(),
-            MLT_PREFIX: mltRoot(),
-          },
-        })
-        let errOutput = ''
-        proc.stderr.on('data', (d) => {
-          errOutput += d.toString()
-        })
-        proc.on('error', (err) => {
-          const msg = `Não foi possível executar o melt. Detalhe: ${serializeError(err)}`
-          console.error('[process-video] spawn error:', msg)
-          if (!useCmdWrapper) {
-            // Tenta com o wrapper cmd como fallback
-            trySpawn(true)
-          } else {
-            reject({ success: false, error: msg })
-          }
-        })
-        proc.on('close', (code) => {
-          if (code === 0) {
+      const proc = spawn(meltBin, baseArgs, {
+        env: {
+          ...process.env,
+          LADSPA_PATH: ladspaPath(),
+          MLT_PREFIX: mltRoot(),
+        },
+      })
+      let errOutput = ''
+      proc.stderr.on('data', (d) => {
+        errOutput += d.toString()
+      })
+      proc.on('error', (err) => {
+        cleanup()
+        const msg = `Não foi possível executar o melt. Detalhe: ${serializeError(err)}`
+        console.error('[process-video] spawn error:', msg)
+        reject({ success: false, error: msg })
+      })
+      proc.on('close', (code) => {
+        if (code === 0) {
+          try {
+            if (tempOutput !== output) {
+              copyFileSync(tempOutput, output)
+            }
+            cleanup()
             console.log('[process-video] concluído com sucesso')
             resolve({ success: true, output })
-          } else {
-            const msg = errOutput || `exit code ${code}`
-            console.error('[process-video] melt falhou:', msg)
-            if (!useCmdWrapper) {
-              trySpawn(true)
-            } else {
-              reject({ success: false, error: msg })
-            }
+          } catch (err) {
+            cleanup()
+            const msg = `Não foi possível salvar o resultado: ${serializeError(err)}`
+            console.error('[process-video] copy output error:', msg)
+            reject({ success: false, error: msg })
           }
-        })
-      }
-
-      trySpawn(false)
+        } else {
+          cleanup()
+          const msg = errOutput || `exit code ${code}`
+          console.error('[process-video] melt falhou:', msg)
+          reject({ success: false, error: msg })
+        }
+      })
     })
   }
 )
