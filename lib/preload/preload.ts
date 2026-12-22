@@ -19,7 +19,7 @@ contextBridge.exposeInMainWorld('videoApi', {
     ipcRenderer.on('process-progress', listener)
     return () => ipcRenderer.removeListener('process-progress', listener)
   },
-  saveResult: (outputPath: string) => ipcRenderer.invoke('save-result', { outputPath }),
+  cancelProcess: () => ipcRenderer.invoke('cancel-process'),
   resolveOutputPath: (payload: { input: string; vadThreshold: string }) =>
     ipcRenderer.invoke('resolve-output-path', payload),
   getPathsForFiles: (files: File[]) =>

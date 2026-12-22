@@ -1,8 +1,9 @@
 import { app, BrowserWindow, ipcMain, dialog } from 'electron'
 import { electronApp, optimizer } from '@electron-toolkit/utils'
 import { openAppWindow } from './app'
+import { setProcessingActive } from './app'
 import { registerResourcesProtocol } from './protocols'
-import { spawn } from 'child_process'
+import { spawn, type ChildProcess } from 'child_process'
 import { join, resolve as pathResolve } from 'path'
 import { copyFileSync, existsSync, unlinkSync, rmSync, mkdtempSync } from 'fs'
 import { tmpdir } from 'os'
@@ -104,11 +105,14 @@ function fileExt(filePath: string): string {
 }
 
 const processedOutputs = new Set<string>()
+let currentProc: ChildProcess | null = null
+let currentOutput: string | null = null
 
 ipcMain.handle(
   'process-video',
   async (event, { input, output, params }: { input: string; output: string; params: DenoiseParams }) => {
     const meltBin = findMelt()
+    setProcessingActive(true)
     console.log(`[process-video] input=${input} output=${output} params=${JSON.stringify(params)}`)
     return new Promise<{ success: boolean; output?: string; previewUrl?: string; error?: string }>(
       (resolve, reject) => {
@@ -178,6 +182,8 @@ ipcMain.handle(
             MLT_PREFIX: mltRoot(),
           },
         })
+        currentProc = proc
+        currentOutput = output
         let errOutput = ''
         let stderrBuffer = ''
         const parseProgress = (text: string) => {
@@ -196,13 +202,22 @@ ipcMain.handle(
           parseProgress(lines.join('\n'))
         })
         proc.on('error', (err) => {
+          currentProc = null
+          currentOutput = null
+          setProcessingActive(false)
           cleanup()
           const msg = `Não foi possível executar o melt. Detalhe: ${serializeError(err)}`
           console.error('[process-video] spawn error:', msg)
           reject({ success: false, error: msg })
         })
         proc.on('close', (code) => {
+          currentProc = null
+          currentOutput = null
+          setProcessingActive(false)
           parseProgress(stderrBuffer)
+          if (code !== 0) {
+            try { unlinkSync(tempOutput) } catch { /* ignore */ }
+          }
           if (code === 0) {
             try {
               if (tempOutput !== output) {
@@ -231,6 +246,27 @@ ipcMain.handle(
     )
   }
 )
+
+ipcMain.handle('cancel-process', async () => {
+  if (currentProc) {
+    try {
+      currentProc.kill()
+    } catch {
+      /* ignore */
+    }
+    if (currentOutput) {
+      try {
+        unlinkSync(currentOutput)
+      } catch {
+        /* ignore */
+      }
+    }
+    currentProc = null
+    currentOutput = null
+    return { success: true }
+  }
+  return { success: false }
+})
 
 ipcMain.handle('save-result', async (_event, { outputPath }: { outputPath: string }) => {
   try {

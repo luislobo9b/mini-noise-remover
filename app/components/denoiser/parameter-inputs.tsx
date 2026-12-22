@@ -4,9 +4,12 @@ import { useCallback, useState } from 'react'
 import { Input } from '@/app/components/ui/input'
 import { Label } from '@/app/components/ui/label'
 import { Separator } from '@/app/components/ui/separator'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/app/components/ui/tooltip'
+import { HelpCircle } from 'lucide-react'
 
 interface RangeNumberInputProps {
   label: string
+  description?: string
   min: number
   max: number
   step: number
@@ -19,6 +22,7 @@ interface RangeNumberInputProps {
 
 function RangeNumberInput({
   label,
+  description,
   min,
   max,
   step,
@@ -68,7 +72,19 @@ function RangeNumberInput({
 
   return (
     <div className="flex w-full items-center gap-4">
-      <Label className="w-48 shrink-0 text-sm">{label}</Label>
+      <Label className="w-48 shrink-0 text-sm flex items-center gap-1">
+        {label}
+        {description && (
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <HelpCircle className="size-3.5 text-muted-foreground cursor-help" />
+              </TooltipTrigger>
+              <TooltipContent className="max-w-[200px] text-sm">{description}</TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
+        )}
+      </Label>
       <input
         type="range"
         min={min}
@@ -115,6 +131,7 @@ export function ParameterInputs({ params, onParamsChange, disabled }: ParameterI
     <div className="space-y-3">
       <RangeNumberInput
         label="VAD Threshold (%)"
+        description="Probabilidade mínima para considerar um som como voz."
         min={0}
         max={99}
         step={1}
@@ -127,6 +144,7 @@ export function ParameterInputs({ params, onParamsChange, disabled }: ParameterI
       <Separator orientation="horizontal" className="w-full" />
       <RangeNumberInput
         label="VAD Grace Period (ms)"
+        description="Tempo adicional de áudio mantido após a voz deixar de ser detectada."
         min={0}
         max={1000}
         step={10}
@@ -139,6 +157,7 @@ export function ParameterInputs({ params, onParamsChange, disabled }: ParameterI
       <Separator orientation="horizontal" className="w-full" />
       <RangeNumberInput
         label="Retroactive VAD (ms)"
+        description="Quantidade de áudio anterior à detecção recuperada para preservar o início das palavras."
         min={0}
         max={200}
         step={10}

@@ -24,6 +24,7 @@ export function DenoiserPage() {
   const [processing, setProcessing] = useState(false)
   const [progress, setProgress] = useState(0)
   const progressRef = useRef({ index: 0, total: 0 })
+  const cancelledRef = useRef(false)
   const [status, setStatus] = useState('Pronto para processar')
   const [meltAvailable, setMeltAvailable] = useState<boolean | null>(null)
 
@@ -56,9 +57,14 @@ export function DenoiserPage() {
     setProcessing(true)
     setProgress(0)
     setStatus('Processando...')
+    cancelledRef.current = false
     progressRef.current.total = selectedFiles.length
     try {
       for (let i = 0; i < selectedFiles.length; i++) {
+        if (cancelledRef.current) {
+          setStatus('Cancelado pelo usuário.')
+          return
+        }
         progressRef.current.index = i
         setProgress((i / selectedFiles.length) * 100)
         const input = selectedFiles[i]
@@ -67,6 +73,10 @@ export function DenoiserPage() {
           input,
           vadThreshold: String(params.vadThreshold),
         })
+        if (cancelledRef.current) {
+          setStatus('Cancelado pelo usuário.')
+          return
+        }
         const result = await window.videoApi.processVideo({
           input,
           output,
@@ -76,21 +86,36 @@ export function DenoiserPage() {
             retroactiveVadGracePeriod: String(params.retroactiveVadGracePeriod),
           },
         })
+        if (cancelledRef.current) {
+          setStatus('Cancelado pelo usuário.')
+          return
+        }
         if (!result.success) {
           throw new Error(result.error ?? 'Falha no processamento')
         }
         setProgress(((i + 1) / selectedFiles.length) * 100)
       }
-      setStatus(`Concluído: ${selectedFiles.length} arquivo(s)`)
+      if (!cancelledRef.current) setStatus(`Concluído: ${selectedFiles.length} arquivo(s)`)
     } catch (err: any) {
+      if (cancelledRef.current) {
+        setStatus('Cancelado pelo usuário.')
+        return
+      }
       console.error('[process-video] erro:', err)
       const errorMsg = err?.error || err?.message || String(err)
       setStatus('Erro: ' + errorMsg)
     } finally {
       setProcessing(false)
       progressRef.current.total = 0
+      cancelledRef.current = false
     }
   }, [selectedFiles, processing, params])
+
+  const handleCancel = useCallback(() => {
+    cancelledRef.current = true
+    if (window.videoApi?.cancelProcess) window.videoApi.cancelProcess()
+    setStatus('Cancelando...')
+  }, [])
 
   // Captura drag & drop de arquivos vindos do sistema (explorador de arquivos) em qualquer ponto da janela.
   // O Electron tenta navegar para o arquivo ao soltar; preventDefault impede isso e permite ler o caminho.
@@ -120,7 +145,17 @@ export function DenoiserPage() {
     }
   }, [handleFileSelected])
 
-  // Verifica se o binário melt está disponível ao montar.
+  // Aviso ao fechar com processos em andamento.
+  useEffect(() => {
+    const handler = (e: BeforeUnloadEvent) => {
+      if (processing) {
+        e.preventDefault()
+        e.returnValue = ''
+      }
+    }
+    window.addEventListener('beforeunload', handler)
+    return () => window.removeEventListener('beforeunload', handler)
+  }, [processing])
   useEffect(() => {
     if (!window.videoApi?.checkMelt) return
     window.videoApi.checkMelt().then((r) => setMeltAvailable(r.available))
@@ -159,6 +194,7 @@ export function DenoiserPage() {
         <Separator orientation="horizontal" className="w-full" />
         <ProcessSection
           onProcess={handleProcess}
+          onCancel={handleCancel}
           processing={processing}
           progress={progress}
           status={status}

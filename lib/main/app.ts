@@ -1,4 +1,4 @@
-import { BrowserWindow, shell, app } from 'electron'
+import { BrowserWindow, shell, app, dialog } from 'electron'
 import { join } from 'path'
 import { createWindowManager } from 'electron-conveyor/main'
 import appIcon from '@/resources/build/icon.png?asset'
@@ -8,6 +8,9 @@ import { setupEvents } from '@/conveyor/router'
 export const windows = createWindowManager()
 
 let windowCount = 0
+let processingActive = false
+export function setProcessingActive(v: boolean) { processingActive = v }
+export function isProcessingActive() { return processingActive }
 
 /** Open a new tracked app window. `page` deep-links it onto an app page (via the URL hash). */
 export function openAppWindow(page?: string): BrowserWindow {
@@ -44,6 +47,21 @@ export function createAppWindow(hash?: string): BrowserWindow {
   // Wire per-window push events. Procedure handlers are registered once, globally, via the
   // `@/conveyor/router` import side-effect and resolve the calling window from each invoke.
   setupEvents(mainWindow)
+
+  mainWindow.on('close', (e) => {
+    if (processingActive) {
+      const choice = dialog.showMessageBoxSync(mainWindow, {
+        type: 'warning',
+        buttons: ['Continuar no aplicativo', 'Sair, cancelando o processo'],
+        defaultId: 0,
+        title: 'Processos em andamento',
+        message: 'Existem processos em andamento. Deseja mesmo cancelá-los?',
+      })
+      if (choice === 0) {
+        e.preventDefault()
+      }
+    }
+  })
 
   mainWindow.on('ready-to-show', () => {
     mainWindow.show()
