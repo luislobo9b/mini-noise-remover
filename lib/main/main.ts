@@ -3,6 +3,7 @@ import { electronApp, optimizer } from '@electron-toolkit/utils'
 import { openAppWindow } from './app'
 import { registerResourcesProtocol } from './protocols'
 import { spawn, execSync } from 'child_process'
+import { join } from 'path'
 
 interface DenoiseParams {
   vadThreshold: string
@@ -10,7 +11,16 @@ interface DenoiseParams {
   retroactiveVadGracePeriod: string
 }
 
+// Caminhos onde o melt pode estar: primeiro dentro dos recursos do app (empacotado),
+// depois no PATH do sistema, depois caminhos comuns de instalação no Windows.
+function appResourcePath(...p: string[]): string {
+  const base = process.resourcesPath ?? __dirname
+  return join(base, ...p)
+}
+
 const COMMON_MELT_PATHS = [
+  appResourcePath('mlt', 'bin', 'melt.exe'),
+  appResourcePath('mlt', 'bin', 'melt'),
   'melt',
   process.platform === 'win32' ? 'C:\\Program Files\\mlt\\bin\\melt.exe' : '/usr/bin/melt',
   process.platform === 'win32' ? 'C:\\Program Files (x86)\\mlt\\bin\\melt.exe' : '/usr/local/bin/melt',
@@ -26,6 +36,10 @@ function findMelt(): string {
     }
   }
   return 'melt'
+}
+
+function ladspaPath(): string {
+  return appResourcePath('mlt', 'lib', 'ladspa')
 }
 
 function serializeError(err: unknown): string {
@@ -58,7 +72,13 @@ ipcMain.handle(
         'avformat:' + output,
         input,
       ]
-      const proc = spawn(meltBin, args)
+      const proc = spawn(meltBin, args, {
+        env: {
+          ...process.env,
+          LADSPA_PATH: ladspaPath(),
+          MLT_PREFIX: appResourcePath('mlt'),
+        },
+      })
       let errOutput = ''
       proc.stderr.on('data', (d) => {
         errOutput += d.toString()
