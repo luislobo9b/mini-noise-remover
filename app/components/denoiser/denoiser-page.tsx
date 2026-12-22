@@ -100,11 +100,7 @@ export function DenoiserPage() {
           disabled={disabled}
         />
         <Separator orientation="horizontal" className="w-full" />
-        <ResultSection
-          onDownload={handleDownload}
-          outputPath={outputPath}
-          showPreview={showPreview}
-        />
+        <ResultSection onDownload={handleDownload} outputPath={outputPath} showPreview={showPreview} />
       </div>
     </div>
   )

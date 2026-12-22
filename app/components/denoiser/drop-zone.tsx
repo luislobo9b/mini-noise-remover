@@ -61,9 +61,7 @@ export function DropZone({ onFileSelected, onFileRemove, selectedFile, disabled 
     <Card className="border">
       <CardHeader>
         <CardTitle className="text-sm font-medium">Arquivo de entrada</CardTitle>
-        <CardDescription>
-          Solte um arquivo de vídeo ou áudio na área abaixo, ou clique em Procurar.
-        </CardDescription>
+        <CardDescription>Solte um arquivo de vídeo ou áudio na área abaixo, ou clique em Procurar.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         <div
@@ -91,7 +89,7 @@ export function DropZone({ onFileSelected, onFileRemove, selectedFile, disabled 
         <Separator orientation="horizontal" className="w-full" />
         <div className="flex items-center gap-2">
           <Label htmlFor="file-path" className="text-sm">
-            Arquivo: {selectedFile ? selectedFile.split('\\').pop() ?? selectedFile : 'nenhum selecionado'}
+            Arquivo: {selectedFile ? (selectedFile.split('\\').pop() ?? selectedFile) : 'nenhum selecionado'}
           </Label>
           {selectedFile && (
             <Button variant="destructive" size="sm" onClick={onFileRemove} disabled={disabled}>

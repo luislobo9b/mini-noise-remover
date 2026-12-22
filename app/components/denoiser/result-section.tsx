@@ -28,12 +28,7 @@ export function ResultSection({ onDownload, outputPath, showPreview }: ResultSec
         </div>
         {showPreview && hasResult && (
           <div className="border rounded-lg overflow-hidden bg-background">
-            <video
-              src={outputPath}
-              controls
-              autoPlay
-              className="w-full h-48 object-cover"
-            />
+            <video src={outputPath} controls autoPlay className="w-full h-48 object-cover" />
           </div>
         )}
       </CardContent>

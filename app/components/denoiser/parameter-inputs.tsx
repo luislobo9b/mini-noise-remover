@@ -17,7 +17,17 @@ interface RangeNumberInputProps {
   disabled?: boolean
 }
 
-function RangeNumberInput({ label, min, max, step, value, defaultValue, suffix, onChange, disabled }: RangeNumberInputProps) {
+function RangeNumberInput({
+  label,
+  min,
+  max,
+  step,
+  value,
+  defaultValue,
+  suffix,
+  onChange,
+  disabled,
+}: RangeNumberInputProps) {
   const [numberValue, setNumberValue] = useState(defaultValue)
 
   const handleRangeChange = useCallback(
@@ -80,7 +90,10 @@ function RangeNumberInput({ label, min, max, step, value, defaultValue, suffix, 
         className="w-16 text-right"
         disabled={disabled}
       />
-      <span className="text-muted-foreground text-sm w-12 text-right">{value}{suffix}</span>
+      <span className="text-muted-foreground text-sm w-12 text-right">
+        {value}
+        {suffix}
+      </span>
     </div>
   )
 }

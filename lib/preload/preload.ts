@@ -7,7 +7,10 @@ exposeConveyor()
 
 // Expõe a API de processamento de vídeo ao renderer (conforme PLANO_ELECTRON_MLT.md).
 contextBridge.exposeInMainWorld('videoApi', {
-  processVideo: (payload: { input: string; output: string; params: { vadThreshold: string; vadGracePeriod: string; retroactiveVadGracePeriod: string } }) =>
-    ipcRenderer.invoke('process-video', payload),
+  processVideo: (payload: {
+    input: string
+    output: string
+    params: { vadThreshold: string; vadGracePeriod: string; retroactiveVadGracePeriod: string }
+  }) => ipcRenderer.invoke('process-video', payload),
   openFileDialog: () => ipcRenderer.invoke('open-file-dialog'),
 })

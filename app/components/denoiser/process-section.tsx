@@ -20,11 +20,7 @@ export function ProcessSection({ onProcess, processing, progress, status, disabl
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="flex items-center justify-between">
-          <Button
-            onClick={onProcess}
-            disabled={disabled || processing}
-            className="w-full"
-          >
+          <Button onClick={onProcess} disabled={disabled || processing} className="w-full">
             {processing ? 'Processando...' : 'Processar'}
           </Button>
           <div className="text-right">
