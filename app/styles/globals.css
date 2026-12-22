@@ -45,26 +45,26 @@
 @layer base {
   :root {
     color-scheme: light;
-    --background: #f4f2ef;
+    --background: #f5f5f5;
     --foreground: #14100e;
-    --card: #fffefc;
+    --card: #ffffff;
     --card-foreground: #14100e;
-    --popover: #fffefc;
+    --popover: #ffffff;
     --popover-foreground: #14100e;
     --primary: #14100e;
     --primary-foreground: #fffefc;
-    --secondary: #f9f7f4;
+    --secondary: #eaeaea;
     --secondary-foreground: #14100e;
-    --muted: #f9f7f4;
+    --muted: #e5e5e5;
     --muted-foreground: #5f5952;
-    --accent: #f9f7f4;
+    --accent: #e5e5e5;
     --accent-foreground: #14100e;
     --destructive: #e81123;
     --destructive-foreground: #fffefc;
-    --border: #e2ded8;
-    --border-bright: #d3cec6;
+    --border: #d4d4d4;
+    --border-bright: #c7c7c7;
     --input: #ffffff;
-    --ring: #d3cec6;
+    --ring: #c7c7c7;
     --brand: #1f83ea;
     --brand-soft: rgba(31, 131, 234, 0.13);
     --brand-hover: #1670d0;
