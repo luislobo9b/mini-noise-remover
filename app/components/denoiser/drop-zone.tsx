@@ -92,7 +92,7 @@ export function DropZone({ onFileSelected, onFileRemove, selectedFiles, disabled
                   return (
                     <div
                       key={path}
-                      className="flex flex-col items-center group"
+                      className="min-w-0 flex flex-col items-center group"
                       onMouseEnter={() => setHoveredFile(path)}
                       onMouseLeave={() => setHoveredFile(null)}
                     >
@@ -116,7 +116,7 @@ export function DropZone({ onFileSelected, onFileRemove, selectedFiles, disabled
                           </Button>
                         )}
                       </div>
-                      <span className="mt-1.5 text-sm text-muted-foreground text-center break-words w-full" title={basename(path)}>
+                      <span className="mt-1.5 text-sm text-muted-foreground text-center break-words overflow-hidden w-full max-w-full" title={basename(path)}>
                         {basename(path)}
                       </span>
                     </div>
