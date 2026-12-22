@@ -44,7 +44,7 @@ export function Panel({ entry }: { entry: StackEntry }) {
 
       <button
         onClick={() => conveyor.web.openUrl(entry.docs)}
-        className="mt-6 inline-flex items-center gap-1.5 text-[13px] text-muted-foreground transition-colors hover:text-brand"
+        className="mt-6 inline-flex items-center gap-1.5 cursor-pointer text-[13px] text-muted-foreground transition-colors hover:text-brand"
       >
         Documentation
         <ArrowUpRight className="size-3.5" />

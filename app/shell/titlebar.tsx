@@ -108,7 +108,7 @@ function ControlButton({
       aria-label={label}
       onClick={onClick}
       className={cn(
-        'flex h-10 w-11 items-center justify-center text-foreground/60 transition-colors',
+        'flex h-10 w-11 items-center justify-center text-foreground/60 cursor-pointer transition-colors',
         destructive ? 'hover:bg-destructive hover:text-white' : 'hover:bg-accent hover:text-foreground'
       )}
     >

@@ -29,12 +29,12 @@ export function TitlebarMenu() {
           <button
             onClick={() => setOpenIndex(openIndex === i ? null : i)}
             onMouseEnter={() => openIndex !== null && setOpenIndex(i)}
-            className={cn(
-              'rounded px-2 py-1 text-[13px] transition-colors',
-              openIndex === i
-                ? 'bg-accent text-foreground'
-                : 'text-foreground/70 hover:bg-accent/60 hover:text-foreground'
-            )}
+              className={cn(
+                'rounded px-2 py-1 text-[13px] cursor-pointer transition-colors',
+                openIndex === i
+                  ? 'bg-accent text-foreground'
+                  : 'text-foreground/70 hover:bg-accent/60 hover:text-foreground'
+              )}
           >
             {menu.label}
           </button>
@@ -50,7 +50,7 @@ export function TitlebarMenu() {
                       item.action?.()
                       setOpenIndex(null)
                     }}
-                    className="flex w-full items-center justify-between gap-8 rounded-sm px-2.5 py-1.5 text-[13px] whitespace-nowrap transition-colors hover:bg-accent"
+                    className="flex w-full items-center justify-between gap-8 cursor-pointer rounded-sm px-2.5 py-1.5 text-[13px] whitespace-nowrap transition-colors hover:bg-accent"
                   >
                     <span>{item.label}</span>
                     {item.shortcut && <span className="text-xs text-muted-foreground">{item.shortcut}</span>}

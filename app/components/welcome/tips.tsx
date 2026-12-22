@@ -79,7 +79,7 @@ export function TipTicker({ onSelect }: { onSelect: (id: string) => void }) {
               key={i}
               aria-label={`Show tip ${i + 1}`}
               onClick={() => setIndex(i)}
-              className={`size-1.5 rounded-full transition-colors ${i === index ? 'bg-brand' : 'bg-muted-foreground/25 hover:bg-muted-foreground/50'}`}
+              className={`size-1.5 cursor-pointer rounded-full transition-colors ${i === index ? 'bg-brand' : 'bg-muted-foreground/25 hover:bg-muted-foreground/50'}`}
             />
           ))}
         </div>
