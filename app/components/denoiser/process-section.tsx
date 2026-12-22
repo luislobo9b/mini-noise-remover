@@ -2,32 +2,36 @@
 
 import { Button } from '@/app/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/app/components/ui/card'
-import { Progress } from '@/app/components/ui/progress'
+import { Loader2 } from 'lucide-react'
 
 interface ProcessSectionProps {
   onProcess: () => Promise<void>
   processing: boolean
-  progress: number
   status: string
   disabled: boolean
 }
 
-export function ProcessSection({ onProcess, processing, progress, status, disabled }: ProcessSectionProps) {
+export function ProcessSection({ onProcess, processing, status, disabled }: ProcessSectionProps) {
   return (
-    <Card className="border">
+    <Card className="border w-full">
       <CardHeader>
         <CardTitle className="text-sm font-medium">Processamento</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        <div className="flex items-center justify-between">
-          <Button onClick={onProcess} disabled={disabled || processing} className="w-full">
-            {processing ? 'Processando...' : 'Processar'}
-          </Button>
-          <div className="text-right">
-            <div className="text-xs font-medium">{progress}%</div>
-            <Progress value={progress} className="h-3" />
-          </div>
-        </div>
+        <Button
+          onClick={onProcess}
+          disabled={disabled || processing}
+          className="w-full"
+        >
+          {processing ? (
+            <>
+              <Loader2 className="size-4 animate-spin" />
+              <span className="ml-2">Processando...</span>
+            </>
+          ) : (
+            'Processar'
+          )}
+        </Button>
         <div className="text-xs text-muted-foreground">{status}</div>
       </CardContent>
     </Card>

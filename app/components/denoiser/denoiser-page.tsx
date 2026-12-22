@@ -205,7 +205,6 @@ export function DenoiserPage() {
         <ProcessSection
           onProcess={handleProcess}
           processing={processing}
-          progress={progress}
           status={status}
           disabled={disabled}
         />
