@@ -130,43 +130,43 @@ export function ParameterInputs({ params, onParamsChange, disabled }: ParameterI
   return (
     <div className="space-y-3">
       <RangeNumberInput
-        label="VAD Threshold (%)"
-        description="Probabilidade mínima para considerar um som como voz."
-        min={0}
-        max={99}
-        step={1}
-        value={params.vadThreshold}
-        defaultValue={49}
-        suffix="%"
-        onChange={(v) => onParamsChange({ ...params, vadThreshold: v })}
-        disabled={disabled}
-      />
-      <Separator orientation="horizontal" className="w-full" />
-      <RangeNumberInput
-        label="VAD Grace Period (ms)"
-        description="Tempo adicional de áudio mantido após a voz deixar de ser detectada."
-        min={0}
-        max={1000}
-        step={10}
-        value={params.vadGracePeriod}
-        defaultValue={500}
-        suffix=" ms"
-        onChange={(v) => onParamsChange({ ...params, vadGracePeriod: v })}
-        disabled={disabled}
-      />
-      <Separator orientation="horizontal" className="w-full" />
-      <RangeNumberInput
-        label="Retroactive VAD (ms)"
-        description="Quantidade de áudio anterior à detecção recuperada para preservar o início das palavras."
-        min={0}
-        max={200}
-        step={10}
-        value={params.retroactiveVadGracePeriod}
-        defaultValue={0}
-        suffix=" ms"
-        onChange={(v) => onParamsChange({ ...params, retroactiveVadGracePeriod: v })}
-        disabled={disabled}
-      />
-    </div>
+          label="VAD Threshold (%)"
+          description="Probabilidade mínima para considerar um som como voz."
+          min={0}
+          max={99}
+          step={1}
+          value={params.vadThreshold}
+          defaultValue={49}
+          suffix="%"
+          onChange={(v) => onParamsChange({ ...params, vadThreshold: v })}
+          disabled={disabled}
+        />
+        <Separator orientation="horizontal" className="w-full" />
+        <RangeNumberInput
+          label="VAD Grace Period (ms)"
+          description="Tempo adicional de áudio mantido após a voz deixar de ser detectada."
+          min={0}
+          max={1000}
+          step={10}
+          value={params.vadGracePeriod}
+          defaultValue={500}
+          suffix=" ms"
+          onChange={(v) => onParamsChange({ ...params, vadGracePeriod: v })}
+          disabled={disabled}
+        />
+        <Separator orientation="horizontal" className="w-full" />
+        <RangeNumberInput
+          label="Retroactive VAD (ms)"
+          description="Quantidade de áudio anterior à detecção recuperada para preservar o início das palavras."
+          min={0}
+          max={200}
+          step={10}
+          value={params.retroactiveVadGracePeriod}
+          defaultValue={0}
+          suffix=" ms"
+          onChange={(v) => onParamsChange({ ...params, retroactiveVadGracePeriod: v })}
+          disabled={disabled}
+        />
+      </div>
   )
 }

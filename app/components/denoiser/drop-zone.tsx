@@ -2,11 +2,10 @@
 
 import { useState } from 'react'
 import { Button } from '@/app/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/app/components/ui/card'
 import { Separator } from '@/app/components/ui/separator'
 import { ScrollArea } from '@/app/components/ui/scroll-area'
 import { filterAllowedMediaFiles, getFileExtension } from './media-file'
-import { FileVideo, Play, X } from 'lucide-react'
+import { FileVideo, X } from 'lucide-react'
 
 interface DropZoneProps {
   onFileSelected: (paths: string[]) => void
@@ -59,23 +58,22 @@ export function DropZone({ onFileSelected, onFileRemove, selectedFiles, disabled
   const basename = (path: string) => path.split(/[\\/]/).pop() ?? path
 
   return (
-    <Card className="border w-full">
-      <CardHeader>
-        <CardTitle className="text-sm font-medium">Arquivo de entrada</CardTitle>
-        <CardDescription className="text-base">Clique na área ou solte um ou mais arquivos de vídeo ou áudio.</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        <div
-          onClick={handleBrowse}
-          onDragOver={handleDragOver}
-          onDragLeave={handleDragLeave}
-          onDrop={handleDrop}
-          className={`
-            border-2 border-dashed rounded-lg p-8 flex flex-col items-center justify-center text-center transition-all duration-200
-            ${isDragActive ? 'bg-accent border-accent-foreground' : 'bg-secondary border-border hover:border-primary'}
-            ${disabled ? 'opacity-50 pointer-events-none' : 'cursor-pointer'}
-          `}
-        >
+    <div className="space-y-3">
+      <div className="flex items-center gap-1">
+        <span className="text-sm font-medium">Arquivo de entrada</span>
+      </div>
+      <span className="text-sm text-muted-foreground">Clique na área ou solte um ou mais arquivos de vídeo ou áudio.</span>
+      <div
+        onClick={handleBrowse}
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
+        className={`
+          border-2 border-dashed rounded-lg p-8 flex flex-col items-center justify-center text-center transition-all duration-200
+          ${isDragActive ? 'bg-accent border-accent-foreground' : 'bg-secondary border-border hover:border-primary'}
+          ${disabled ? 'opacity-50 pointer-events-none' : 'cursor-pointer'}
+        `}
+      >
           {isDragActive ? (
             <>
               <span className="text-primary font-medium mb-2">Solte os arquivos aqui</span>
@@ -98,34 +96,33 @@ export function DropZone({ onFileSelected, onFileRemove, selectedFiles, disabled
                   return (
                     <div
                       key={path}
-                      className="relative flex flex-col items-center group"
+                      className="flex flex-col items-center group"
                       onMouseEnter={() => setHoveredFile(path)}
                       onMouseLeave={() => setHoveredFile(null)}
                     >
-                      <div className="relative size-16 rounded-xl border border-border bg-background flex items-center justify-center">
-                        <FileVideo className="size-6 text-primary" />
-                        <span className="absolute top-1 right-1 text-[9px] font-bold text-muted-foreground uppercase">
+                      <div className="relative w-32 h-32 rounded-xl border border-border bg-background flex items-center justify-center">
+                        <FileVideo className="size-16 text-primary" />
+                        <span className="absolute bottom-1 right-1 text-[11px] font-bold text-muted-foreground uppercase">
                           .{getFileExtension(path)}
                         </span>
-                        <Play className="absolute size-4 text-white bg-primary/80 rounded-full" />
+                        {isHovered && !disabled && (
+                          <Button
+                            variant="destructive"
+                            size="icon-xs"
+                            className="absolute top-1 right-1 z-10 opacity-0 group-hover:opacity-100 transition-opacity"
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              onFileRemove(path)
+                            }}
+                            aria-label={`Remover ${basename(path)}`}
+                          >
+                            <X className="size-3" />
+                          </Button>
+                        )}
                       </div>
-                      <span className="mt-1.5 text-xs text-muted-foreground truncate w-20 text-center" title={basename(path)}>
+                      <span className="mt-1.5 text-xs text-muted-foreground text-center break-words w-full" title={basename(path)}>
                         {basename(path)}
                       </span>
-                      {isHovered && !disabled && (
-                        <Button
-                          variant="destructive"
-                          size="icon-xs"
-                          className="absolute top-1 right-1 -mt-4 z-10 opacity-0 group-hover:opacity-100 transition-opacity"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            onFileRemove(path)
-                          }}
-                          aria-label={`Remover ${basename(path)}`}
-                        >
-                          <X className="size-3" />
-                        </Button>
-                      )}
                     </div>
                   )
                 })}
@@ -134,7 +131,6 @@ export function DropZone({ onFileSelected, onFileRemove, selectedFiles, disabled
           </div>
         ) : null}
         {formatError && <div className="text-xs text-destructive">{formatError}</div>}
-      </CardContent>
-    </Card>
+      </div>
   )
 }
