@@ -1,4 +1,4 @@
-import { BrowserWindow, shell, app, dialog } from 'electron'
+import { BrowserWindow, shell, app } from 'electron'
 import { join } from 'path'
 import { createWindowManager } from 'electron-conveyor/main'
 import appIcon from '@/resources/build/icon.png?asset'
@@ -9,8 +9,11 @@ export const windows = createWindowManager()
 
 let windowCount = 0
 let processingActive = false
+let closeConfirmed = false
 export function setProcessingActive(v: boolean) { processingActive = v }
 export function isProcessingActive() { return processingActive }
+/** Libera o fechamento da janela (definido pelo renderer quando o usuário confirma a saída). */
+export function setCloseConfirmed(v: boolean) { closeConfirmed = v }
 
 /** Open a new tracked app window. `page` deep-links it onto an app page (via the URL hash). */
 export function openAppWindow(page?: string): BrowserWindow {
@@ -48,19 +51,16 @@ export function createAppWindow(hash?: string): BrowserWindow {
   // `@/conveyor/router` import side-effect and resolve the calling window from each invoke.
   setupEvents(mainWindow)
 
+  // Fechamento com processo em andamento: não exibe o modal nativo do Windows. Sinaliza o renderer
+  // para exibir o modal de confirmação (shadcn). O renderer, ao confirmar a saída, chama
+  // `confirmClose` que define closeConfirmed e fecha a janela sem loop.
   mainWindow.on('close', (e) => {
-    if (processingActive) {
-      const choice = dialog.showMessageBoxSync(mainWindow, {
-        type: 'warning',
-        buttons: ['Continuar no aplicativo', 'Sair, cancelando o processo'],
-        defaultId: 0,
-        title: 'Processos em andamento',
-        message: 'Existem processos em andamento. Deseja mesmo cancelá-los?',
-      })
-      if (choice === 0) {
-        e.preventDefault()
-      }
+    if (processingActive && !closeConfirmed) {
+      e.preventDefault()
+      mainWindow.webContents.send('close-pending')
+      return
     }
+    closeConfirmed = false
   })
 
   mainWindow.on('ready-to-show', () => {

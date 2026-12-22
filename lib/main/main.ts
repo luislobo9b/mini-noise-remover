@@ -2,6 +2,7 @@ import { app, BrowserWindow, ipcMain, dialog } from 'electron'
 import { electronApp, optimizer } from '@electron-toolkit/utils'
 import { openAppWindow } from './app'
 import { setProcessingActive } from './app'
+import { setCloseConfirmed } from './app'
 import { registerResourcesProtocol } from './protocols'
 import { spawn, type ChildProcess } from 'child_process'
 import { join, resolve as pathResolve } from 'path'
@@ -266,6 +267,13 @@ ipcMain.handle('cancel-process', async () => {
     return { success: true }
   }
   return { success: false }
+})
+
+ipcMain.handle('confirm-close', async (event) => {
+  setCloseConfirmed(true)
+  const win = BrowserWindow.fromWebContents(event.sender)
+  if (win && !win.isDestroyed()) win.close()
+  return { success: true }
 })
 
 ipcMain.handle('save-result', async (_event, { outputPath }: { outputPath: string }) => {

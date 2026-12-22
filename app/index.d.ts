@@ -57,6 +57,10 @@ interface VideoApi {
   resolveOutputPath: (payload: { input: string; vadThreshold: string }) => Promise<string>
   cancelProcess: () => Promise<{ success: boolean }>
   getPathsForFiles: (files: File[]) => string[]
+  /** Notifica quando o fechamento da janela está pendente por causa de um processo em andamento. */
+  onClosePending: (callback: () => void) => () => void
+  /** Libera o fechamento da janela e a fecha (usado após o usuário confirmar a saída). */
+  confirmClose: () => Promise<{ success: boolean }>
 }
 
 declare interface Window {

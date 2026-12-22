@@ -5,6 +5,7 @@ import { Alert, AlertDescription } from '@/app/components/ui/alert'
 import { DropZone } from './drop-zone'
 import { ParameterInputs } from './parameter-inputs'
 import { ProcessSection } from './process-section'
+import { CloseConfirmationDialog } from './close-confirmation-dialog'
 import { Separator } from '@/app/components/ui/separator'
 import { filterAllowedMediaFiles } from './media-file'
 
@@ -201,6 +202,7 @@ export function DenoiserPage() {
           disabled={disabled}
         />
       </div>
+      <CloseConfirmationDialog />
     </div>
   )
 }
