@@ -145,6 +145,10 @@
     transition: none !important;
   }
 
+  html {
+    font-size: 18px;
+  }
+
   /* Scrollbars das áreas de lista — sempre reservam espaço e thumb visível. */
   [data-slot="scroll-area"] {
     scrollbar-gutter: stable;
