@@ -62,7 +62,7 @@ export function DropZone({ onFileSelected, onFileRemove, selectedFiles, disabled
     <Card className="border w-full">
       <CardHeader>
         <CardTitle className="text-sm font-medium">Arquivo de entrada</CardTitle>
-        <CardDescription>Clique na área ou solte um ou mais arquivos de vídeo ou áudio.</CardDescription>
+        <CardDescription className="text-base">Clique na área ou solte um ou mais arquivos de vídeo ou áudio.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         <div

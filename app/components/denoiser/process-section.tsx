@@ -44,7 +44,7 @@ export function ProcessSection({ onProcess, onCancel, processing, progress, stat
             </Button>
           )}
         </div>
-        <div className="text-xs text-muted-foreground">{status}</div>
+        <div className="text-sm text-muted-foreground">{status}</div>
       </CardContent>
     </Card>
   )
