@@ -72,14 +72,12 @@ export function DropZone({ onFileSelected, onFileRemove, selectedFiles, disabled
       >
           {isDragActive ? (
             <>
-              <span className="text-primary font-medium mb-2">Solte os arquivos aqui</span>
-              <span className="text-sm text-muted-foreground">Largue para processar</span>
+              <span className="text-primary font-medium mb-2 text-base">Solte os arquivos aqui</span>
+              <span className="text-base text-muted-foreground">Largue para processar</span>
             </>
           ) : (
             <>
-              <span className="text-muted-foreground text-sm">Clique na área ou solte um ou mais arquivos de vídeo ou áudio.</span>
-              <span className="text-muted-foreground text-sm mt-1">Área de drag &amp; drop</span>
-              <span className="text-muted-foreground text-sm mt-1">video/*, audio/*</span>
+              <span className="text-muted-foreground text-base">Clique ou arraste um item de áudio ou vídeo</span>
             </>
           )}
         </div>

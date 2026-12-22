@@ -23,7 +23,7 @@ export function ProcessSection({ onProcess, onCancel, processing, progress, stat
               <span className="w-[75px] text-left">{progress.toFixed(2)}%</span>
             </span>
           ) : (
-            'Processar'
+            status
           )}
           {processing && (
             <span
@@ -39,7 +39,6 @@ export function ProcessSection({ onProcess, onCancel, processing, progress, stat
           </Button>
         )}
       </div>
-      <div className="text-sm text-muted-foreground">{status}</div>
     </div>
   )
 }
