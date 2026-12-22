@@ -5,7 +5,7 @@ import './styles/app.css'
 
 export default function App() {
   return (
-    <WindowFrame title="Supressor de Ruído para Voz">
+    <WindowFrame title="Mini Noise Remover">
       <ScrollArea className="h-full">
         <DenoiserPage />
       </ScrollArea>
