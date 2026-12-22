@@ -2,8 +2,9 @@ import { app, BrowserWindow, ipcMain, dialog } from 'electron'
 import { electronApp, optimizer } from '@electron-toolkit/utils'
 import { openAppWindow } from './app'
 import { registerResourcesProtocol } from './protocols'
-import { spawn, execSync } from 'child_process'
+import { spawn } from 'child_process'
 import { join } from 'path'
+import { existsSync } from 'fs'
 
 interface DenoiseParams {
   vadThreshold: string
@@ -11,16 +12,26 @@ interface DenoiseParams {
   retroactiveVadGracePeriod: string
 }
 
-// Caminhos onde o melt pode estar: primeiro dentro dos recursos do app (empacotado),
-// depois no PATH do sistema, depois caminhos comuns de instalação no Windows.
-function appResourcePath(...p: string[]): string {
-  const base = process.resourcesPath ?? __dirname
-  return join(base, ...p)
+// Caminhos onde o melt pode estar.
+// Em desenvolvimento (npm run dev), process.resourcesPath não existe; usamos a raiz do projeto.
+// Em produção (app empacotado), usamos process.resourcesPath (donde electron-builder coloca extraResources).
+function getAppRoot(): string {
+  if (process.resourcesPath) {
+    return process.resourcesPath
+  }
+  // Em dev, subimos de lib/main/ até a raiz do projeto
+  return join(__dirname, '..', '..')
 }
 
+function appResourcePath(...p: string[]): string {
+  return join(getAppRoot(), ...p)
+}
+
+// Caminhos onde o melt pode estar: primeiro dentro dos recursos do app (empacotado ou dev),
+// depois no PATH do sistema, depois caminhos comuns de instalação no Windows.
 const COMMON_MELT_PATHS = [
-  appResourcePath('mlt', 'bin', 'melt.exe'),
-  appResourcePath('mlt', 'bin', 'melt'),
+  appResourcePath('resources', 'mlt', 'bin', 'melt.exe'),
+  appResourcePath('resources', 'mlt', 'bin', 'melt'),
   'melt',
   process.platform === 'win32' ? 'C:\\Program Files\\mlt\\bin\\melt.exe' : '/usr/bin/melt',
   process.platform === 'win32' ? 'C:\\Program Files (x86)\\mlt\\bin\\melt.exe' : '/usr/local/bin/melt',
@@ -28,18 +39,15 @@ const COMMON_MELT_PATHS = [
 
 function findMelt(): string {
   for (const candidate of COMMON_MELT_PATHS) {
-    try {
-      execSync(`"${candidate}" -version`, { stdio: 'ignore' })
+    if (existsSync(candidate)) {
       return candidate
-    } catch {
-      // tenta o próximo
     }
   }
   return 'melt'
 }
 
 function ladspaPath(): string {
-  return appResourcePath('mlt', 'lib', 'ladspa')
+  return appResourcePath('resources', 'mlt', 'lib', 'ladspa')
 }
 
 function serializeError(err: unknown): string {
@@ -115,12 +123,7 @@ ipcMain.handle('open-file-dialog', async () => {
 
 ipcMain.handle('check-melt', async () => {
   const meltBin = findMelt()
-  try {
-    execSync(`"${meltBin}" -version`, { stdio: 'ignore' })
-    return { available: true, path: meltBin }
-  } catch {
-    return { available: false, path: meltBin }
-  }
+  return { available: existsSync(meltBin), path: meltBin }
 })
 
 // Chromium only auto-detects a keyring on desktops it recognizes, so on anything else (Hyprland,
