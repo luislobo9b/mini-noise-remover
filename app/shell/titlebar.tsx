@@ -14,23 +14,17 @@ import { TitlebarMenu } from './titlebar-menu'
 export function Titlebar({ title = 'Electron React App' }: { title?: string }) {
   const platform = useWindowStore((s) => s.platform)
   const menuVisible = useWindowStore((s) => s.menuVisible)
-  const toggleMenu = useWindowStore((s) => s.toggleMenu)
   const isMac = platform === 'darwin'
 
-  // Alt shows/hides the menu bar, like a normal Electron window.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Alt' && !e.repeat) {
-        e.preventDefault()
-        toggleMenu()
-      }
       if (e.key === 'F12') {
         conveyor.web.toggleDevtools()
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [toggleMenu])
+  }, [])
 
   return (
     <header
