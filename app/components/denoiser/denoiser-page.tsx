@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Alert, AlertDescription } from '@/app/components/ui/alert'
 import { DropZone } from './drop-zone'
 import { ParameterInputs } from './parameter-inputs'
@@ -21,7 +21,8 @@ export function DenoiserPage() {
     retroactiveVadGracePeriod: 0,
   })
   const [processing, setProcessing] = useState(false)
-  const [, setProgress] = useState(0)
+  const [progress, setProgress] = useState(0)
+  const progressRef = useRef({ index: 0, total: 0 })
   const [status, setStatus] = useState('Pronto para processar')
   const [meltAvailable, setMeltAvailable] = useState<boolean | null>(null)
 
@@ -54,9 +55,11 @@ export function DenoiserPage() {
     setProcessing(true)
     setProgress(0)
     setStatus('Processando...')
-
+    progressRef.current.total = selectedFiles.length
     try {
       for (let i = 0; i < selectedFiles.length; i++) {
+        progressRef.current.index = i
+        setProgress((i / selectedFiles.length) * 100)
         const input = selectedFiles[i]
         setStatus(`Processando ${i + 1} de ${selectedFiles.length}...`)
         const output = await window.videoApi.resolveOutputPath({
@@ -84,6 +87,7 @@ export function DenoiserPage() {
       setStatus('Erro: ' + errorMsg)
     } finally {
       setProcessing(false)
+      progressRef.current.total = 0
     }
   }, [selectedFiles, processing, params])
 
@@ -118,10 +122,13 @@ export function DenoiserPage() {
     window.videoApi.checkMelt().then((r) => setMeltAvailable(r.available))
   }, [])
 
-  // Recebe o progresso emitido pelo melt durante o processamento.
+  // Recebe o progresso do melt e o converte em progresso global do lote.
   useEffect(() => {
     if (!window.videoApi?.onProcessProgress) return
-    return window.videoApi.onProcessProgress((percent) => setProgress(percent))
+    return window.videoApi.onProcessProgress((percent) => {
+      const { index, total } = progressRef.current
+      setProgress(total > 0 ? ((index + percent / 100) / total) * 100 : percent)
+    })
   }, [])
 
   const disabled = selectedFiles.length === 0 || !meltAvailable
@@ -149,6 +156,7 @@ export function DenoiserPage() {
         <ProcessSection
           onProcess={handleProcess}
           processing={processing}
+          progress={progress}
           status={status}
           disabled={disabled}
         />
