@@ -7,7 +7,6 @@ import { ParameterInputs } from './parameter-inputs'
 import { ProcessSection } from './process-section'
 import { CloseConfirmationDialog } from './close-confirmation-dialog'
 import { Separator } from '@/app/components/ui/separator'
-import { Card, CardContent, CardHeader, CardTitle } from '@/app/components/ui/card'
 import { filterAllowedMediaFiles } from './media-file'
 
 interface DenoiseParams {
@@ -185,32 +184,28 @@ export function DenoiserPage() {
           </AlertDescription>
         </Alert>
       )}
-      <Card className="border w-full">
-        <CardHeader>
-          <CardTitle className="text-sm font-medium">Processamento de áudio</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="flex flex-col gap-4">
-            <DropZone
-              onFileSelected={handleFileSelected}
-              onFileRemove={handleFileRemove}
-              selectedFiles={selectedFiles}
-              disabled={processing}
-            />
-            <Separator orientation="horizontal" className="w-full" />
-            <ParameterInputs params={params} onParamsChange={handleParamsChange} disabled={processing} />
-            <Separator orientation="horizontal" className="w-full" />
-            <ProcessSection
-              onProcess={handleProcess}
-              onCancel={handleCancel}
-              processing={processing}
-              progress={progress}
-              status={status}
-              disabled={disabled}
-            />
-          </div>
-        </CardContent>
-      </Card>
+      <div className="flex flex-col gap-4">
+        <div className="flex items-center gap-1">
+          <span className="text-sm font-medium">Processamento de áudio</span>
+        </div>
+        <DropZone
+          onFileSelected={handleFileSelected}
+          onFileRemove={handleFileRemove}
+          selectedFiles={selectedFiles}
+          disabled={processing}
+        />
+        <Separator orientation="horizontal" className="w-full" />
+        <ParameterInputs params={params} onParamsChange={handleParamsChange} disabled={processing} />
+        <Separator orientation="horizontal" className="w-full" />
+        <ProcessSection
+          onProcess={handleProcess}
+          onCancel={handleCancel}
+          processing={processing}
+          progress={progress}
+          status={status}
+          disabled={disabled}
+        />
+      </div>
       <CloseConfirmationDialog />
     </div>
   )
