@@ -11,7 +11,7 @@ import { TitlebarMenu } from './titlebar-menu'
  * window.css). A conveyor consumer itself: the menu + controls call the window/web modules. macOS
  * keeps its native inset traffic lights; win32/linux render these controls.
  */
-export function Titlebar({ title = 'Electron React App' }: { title?: string }) {
+export function Titlebar({ title = 'Mini Noise Remover'  }: { title?: string }) {
   const platform = useWindowStore((s) => s.platform)
   const menuVisible = useWindowStore((s) => s.menuVisible)
   const isMac = platform === 'darwin'
@@ -34,9 +34,6 @@ export function Titlebar({ title = 'Electron React App' }: { title?: string }) {
       )}
     >
       <div className="flex items-center gap-2.5 pl-3 [-webkit-app-region:no-drag]">
-        {/* The native traffic lights already anchor the left edge on macOS, where a same-sized dot
-            beside them just reads as a fourth window control. */}
-        {!isMac && <span className="size-3.25 rounded-lg bg-brand ring-[3px] ring-brand/20" />}
         {menuVisible && <TitlebarMenu />}
       </div>
 

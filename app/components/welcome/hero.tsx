@@ -12,7 +12,7 @@ export function Hero({ entry, onSelect }: { entry: StackEntry; onSelect: (id: st
     <div className="flex min-h-full flex-col">
       <div className="relative mx-auto w-full max-w-3xl flex-1 px-8 py-14">
         <h1 className="mt-5 text-[2.6rem] leading-[1.08] font-semibold tracking-[-0.03em] text-balance">
-          Electron React App
+          Mini Noise Remover
           <br />
           <span className="text-brand">starter kit!</span>
         </h1>

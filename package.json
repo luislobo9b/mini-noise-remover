@@ -1,7 +1,7 @@
 {
-  "name": "era",
+  "name": "mini-noise-remover",
   "version": "13.1.0",
-  "description": "A modern Electron application starter kit with React, Vite, TypeScript, Shadcn UI and TailwindCSS",
+  "description": "Mini Noise Remover - Electron application",
   "main": "./out/main/main.js",
   "license": "MIT",
   "author": {

@@ -1,4 +1,4 @@
-# Electron React App
+# Mini Noise Remover
 
 A modern Electron starter kit with React, Vite and TypeScript, built around
 electron-conveyor for type-safe IPC and a smoother dev experience.

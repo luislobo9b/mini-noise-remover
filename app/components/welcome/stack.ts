@@ -27,7 +27,7 @@ export const STACK: StackEntry[] = [
     tagline: 'A starting point, not a framework',
     body: [],
     highlights: [],
-    docs: 'https://github.com/guasam/electron-react-app',
+    docs: 'https://github.com/guasam/mini-noise-remover',
   },
   {
     id: 'electron',
@@ -121,7 +121,7 @@ export const STACK: StackEntry[] = [
         description: 'createCaller runs procedures in process, middleware included',
       },
     ],
-    docs: 'https://github.com/guasam/electron-react-app',
+    docs: 'https://github.com/guasam/mini-noise-remover',
   },
   {
     id: 'tailwind',
