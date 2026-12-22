@@ -67,8 +67,8 @@ function RangeNumberInput({
   )
 
   return (
-    <div className="flex items-center gap-4">
-      <Label className="w-48 text-sm">{label}</Label>
+    <div className="flex w-full items-center gap-4">
+      <Label className="w-48 shrink-0 text-sm">{label}</Label>
       <input
         type="range"
         min={min}
@@ -77,7 +77,7 @@ function RangeNumberInput({
         value={value}
         onChange={handleRangeChange}
         disabled={disabled}
-        className="w-64 h-2 bg-input rounded-lg appearance-none cursor-pointer accent-primary"
+        className="h-2 min-w-0 flex-1 bg-input rounded-lg appearance-none cursor-pointer accent-primary"
       />
       <Input
         type="number"
@@ -87,10 +87,10 @@ function RangeNumberInput({
         min={min}
         max={max}
         step={step}
-        className="w-20 text-right"
+        className="w-20 shrink-0 text-right"
         disabled={disabled}
       />
-      <span className="text-muted-foreground text-sm w-12 text-right">
+      <span className="min-w-[75px] shrink-0 text-right text-sm text-muted-foreground">
         {value}
         {suffix}
       </span>
