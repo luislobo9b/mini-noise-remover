@@ -6,20 +6,19 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/app
 import { Separator } from '@/app/components/ui/separator'
 import { ScrollArea } from '@/app/components/ui/scroll-area'
 import { filterAllowedMediaFiles, getFileExtension } from './media-file'
-import { FileVideo, Play } from 'lucide-react'
+import { FileVideo, Play, X } from 'lucide-react'
 
 interface DropZoneProps {
   onFileSelected: (paths: string[]) => void
-  onFileRemove: () => void
+  onFileRemove: (path: string) => void
   selectedFiles: string[]
   disabled: boolean
 }
 
-const FILE_CARD_SIZE = 20
-
 export function DropZone({ onFileSelected, onFileRemove, selectedFiles, disabled }: DropZoneProps) {
   const [isDragActive, setIsDragActive] = useState(false)
   const [formatError, setFormatError] = useState<string | null>(null)
+  const [hoveredFile, setHoveredFile] = useState<string | null>(null)
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault()
@@ -92,30 +91,44 @@ export function DropZone({ onFileSelected, onFileRemove, selectedFiles, disabled
         <Separator orientation="horizontal" className="w-full" />
         {selectedFiles.length > 0 ? (
           <div className="space-y-2">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                Selecionados
-              </span>
-              <Button variant="destructive" size="sm" onClick={onFileRemove} disabled={disabled}>
-                Remover todos
-              </Button>
-            </div>
             <ScrollArea className="h-64 w-full">
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2">
-                {selectedFiles.map((path) => (
-                  <div key={path} className="flex flex-col items-center">
-                    <div className="relative size-16 rounded-xl border border-border bg-background flex items-center justify-center">
-                      <FileVideo className="size-6 text-primary" />
-                      <span className="absolute top-1 right-1 text-[9px] font-bold text-muted-foreground uppercase">
-                        .{getFileExtension(path)}
+                {selectedFiles.map((path) => {
+                  const isHovered = hoveredFile === path
+                  return (
+                    <div
+                      key={path}
+                      className="relative flex flex-col items-center group"
+                      onMouseEnter={() => setHoveredFile(path)}
+                      onMouseLeave={() => setHoveredFile(null)}
+                    >
+                      <div className="relative size-16 rounded-xl border border-border bg-background flex items-center justify-center">
+                        <FileVideo className="size-6 text-primary" />
+                        <span className="absolute top-1 right-1 text-[9px] font-bold text-muted-foreground uppercase">
+                          .{getFileExtension(path)}
+                        </span>
+                        <Play className="absolute size-4 text-white bg-primary/80 rounded-full" />
+                      </div>
+                      <span className="mt-1.5 text-xs text-muted-foreground truncate w-20 text-center" title={basename(path)}>
+                        {basename(path)}
                       </span>
-                      <Play className="absolute size-4 text-white bg-primary/80 rounded-full" />
+                      {isHovered && !disabled && (
+                        <Button
+                          variant="destructive"
+                          size="icon-xs"
+                          className="absolute top-1 right-1 -mt-4 z-10 opacity-0 group-hover:opacity-100 transition-opacity"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            onFileRemove(path)
+                          }}
+                          aria-label={`Remover ${basename(path)}`}
+                        >
+                          <X className="size-3" />
+                        </Button>
+                      )}
                     </div>
-                    <span className="mt-1.5 text-xs text-muted-foreground truncate w-20 text-center" title={basename(path)}>
-                      {basename(path)}
-                    </span>
-                  </div>
-                ))}
+                  )
+                })}
               </div>
             </ScrollArea>
           </div>
