@@ -2,7 +2,7 @@ import { app, BrowserWindow, ipcMain, dialog } from 'electron'
 import { electronApp, optimizer } from '@electron-toolkit/utils'
 import { openAppWindow } from './app'
 import { registerResourcesProtocol } from './protocols'
-import { spawn } from 'child_process'
+import { spawn, execSync } from 'child_process'
 
 interface DenoiseParams {
   vadThreshold: string
@@ -10,9 +10,28 @@ interface DenoiseParams {
   retroactiveVadGracePeriod: string
 }
 
+const COMMON_MELT_PATHS = [
+  'melt',
+  process.platform === 'win32' ? 'C:\\Program Files\\mlt\\bin\\melt.exe' : '/usr/bin/melt',
+  process.platform === 'win32' ? 'C:\\Program Files (x86)\\mlt\\bin\\melt.exe' : '/usr/local/bin/melt',
+]
+
+function findMelt(): string {
+  for (const candidate of COMMON_MELT_PATHS) {
+    try {
+      execSync(`"${candidate}" -version`, { stdio: 'ignore' })
+      return candidate
+    } catch {
+      // tenta o próximo
+    }
+  }
+  return 'melt'
+}
+
 ipcMain.handle(
   'process-video',
   async (_, { input, output, params }: { input: string; output: string; params: DenoiseParams }) => {
+    const meltBin = findMelt()
     return new Promise<{ success: boolean; output?: string; error?: string }>((resolve, reject) => {
       const args = [
         '-filter',
@@ -24,10 +43,16 @@ ipcMain.handle(
         'avformat:' + output,
         input,
       ]
-      const proc = spawn('melt', args)
+      const proc = spawn(meltBin, args)
       let errOutput = ''
       proc.stderr.on('data', (d) => {
         errOutput += d.toString()
+      })
+      proc.on('error', (err) => {
+        reject({
+          success: false,
+          error: `Não foi possível executar o melt (${meltBin}). Verifique se o MLT está instalado e o binário 'melt' está no PATH do sistema. Detalhe: ${err.message}`,
+        })
       })
       proc.on('close', (code) => {
         if (code === 0) resolve({ success: true, output })

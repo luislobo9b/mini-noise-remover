@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { DropZone } from './drop-zone'
 import { ParameterInputs } from './parameter-inputs'
 import { ProcessSection } from './process-section'
@@ -77,6 +77,31 @@ export function DenoiserPage() {
   const handleDownload = useCallback(() => {
     if (!outputPath) return
   }, [outputPath])
+
+  // Captura drag & drop de arquivos vindos do sistema (explorador de arquivos) em qualquer ponto da janela.
+  // O Electron tenta navegar para o arquivo ao soltar; preventDefault impede isso e permite ler o caminho.
+  useEffect(() => {
+    const onDragOver = (e: DragEvent) => {
+      e.preventDefault()
+    }
+    const onDrop = (e: DragEvent) => {
+      e.preventDefault()
+      if (!e.dataTransfer) return
+      const file = e.dataTransfer.files[0] as File & { path?: string }
+      if (file) {
+        const path = file.path ?? file.name
+        if (path) {
+          handleFileSelected(path)
+        }
+      }
+    }
+    window.addEventListener('dragover', onDragOver)
+    window.addEventListener('drop', onDrop)
+    return () => {
+      window.removeEventListener('dragover', onDragOver)
+      window.removeEventListener('drop', onDrop)
+    }
+  }, [handleFileSelected])
 
   const disabled = !selectedFile
 
