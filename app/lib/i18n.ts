@@ -84,7 +84,26 @@ const resources = {
           cancel: 'Cancel',
           removeNoise: 'Remove noise',
         },
+        tabs: {
+          basic: 'Basic',
+          advanced: 'Advanced',
+        },
         params: {
+          noiseReduction: {
+            label: 'Reduce noise',
+            levels: {
+              none: 'No reduction',
+              light: 'Light reduction',
+              moderate: 'Moderate reduction',
+              medium: 'Medium reduction',
+              aggressive: 'Aggressive reduction',
+            },
+            info: {
+              small: 'Small reductions cause little loss of information.',
+              medium: 'Medium reductions are ideal when seeking balance between voice and background.',
+              aggressive: 'Aggressive reductions may slightly compromise the audio. Compare with medium reduction to choose the best option.',
+            },
+          },
           vadThreshold: {
             label: 'VAD Threshold (%)',
             description: 'Minimum probability to consider a sound as voice.',
@@ -341,7 +360,26 @@ const resources = {
           cancel: 'Cancelar',
           removeNoise: 'Remover ruído',
         },
+        tabs: {
+          basic: 'Básico',
+          advanced: 'Avançado',
+        },
         params: {
+          noiseReduction: {
+            label: 'Reduzir ruído',
+            levels: {
+              none: 'Nenhuma redução',
+              light: 'Redução leve',
+              moderate: 'Redução moderada',
+              medium: 'Redução média',
+              aggressive: 'Redução agressiva',
+            },
+            info: {
+              small: 'Reduções pequenas causam pouca perda de informação.',
+              medium: 'Reduções médias são ideais quando você busca equilíbrio entre a voz e o fundo.',
+              aggressive: 'Reduções agressivas podem comprometer um pouco o áudio. Compare com a redução média para escolher a melhor opção.',
+            },
+          },
           vadThreshold: {
             label: 'VAD Threshold (%)',
             description: 'Probabilidade mínima para considerar um som como voz.',
