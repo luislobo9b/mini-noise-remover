@@ -3,6 +3,7 @@ import { conveyor } from '@/conveyor/client'
 import { Titlebar } from './titlebar'
 import { useWindowStore } from './window-store'
 import { useThemeStore } from './theme-store'
+import { ScrollArea } from '@/app/components/ui/scroll-area'
 
 /**
  * The app shell: themed titlebar + a scrollable content region. Hydrates window state from
@@ -31,7 +32,11 @@ export function WindowFrame({ title, children }: { title?: string; children: Rea
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-background text-foreground">
       <Titlebar title={title} />
-      <main className="min-h-0 flex-1 overflow-hidden">{children}</main>
+      <main className="min-h-0 flex-1 bg-background">
+        <ScrollArea type="always" className="h-full w-full">
+          {children}
+        </ScrollArea>
+      </main>
     </div>
   )
 }
