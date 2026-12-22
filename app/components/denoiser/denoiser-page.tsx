@@ -46,8 +46,14 @@ export function DenoiserPage() {
     const next = selectedFiles.filter((p) => p !== path)
     setSelectedFiles(next)
     setProgress(0)
-    setStatus(next.length === 0 ? 'Nenhum arquivo selecionado.' : status)
-  }, [selectedFiles, status])
+    setStatus(
+      next.length === 0
+        ? 'Nenhum arquivo selecionado.'
+        : next.length === 1
+          ? 'Arquivo selecionado. Pronto para processar.'
+          : `${next.length} arquivo(s) selecionado(s). Pronto para processar.`
+    )
+  }, [selectedFiles])
 
   const handleParamsChange = useCallback((next: DenoiseParams) => {
     setParams(next)
