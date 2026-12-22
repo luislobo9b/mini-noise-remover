@@ -56,15 +56,16 @@ export function DenoiserPage() {
     const { name, ext, dir } = (() => {
       const lastDot = selectedFile.lastIndexOf('.')
       const lastSep = Math.max(selectedFile.lastIndexOf('/'), selectedFile.lastIndexOf('\\'))
+      const baseName = lastSep !== -1 ? selectedFile.slice(lastSep + 1) : selectedFile
       if (lastDot > lastSep && lastDot !== -1) {
         return {
-          name: selectedFile.slice(0, lastDot),
-          ext: selectedFile.slice(lastDot),
+          name: baseName.slice(0, lastDot - (lastSep + 1)),
+          ext: baseName.slice(lastDot - (lastSep + 1)),
           dir: selectedFile.slice(0, lastSep + 1),
         }
       }
       return {
-        name: selectedFile,
+        name: baseName,
         ext: '',
         dir: selectedFile.endsWith('\\') || selectedFile.endsWith('/') ? selectedFile : selectedFile + '\\',
       }
