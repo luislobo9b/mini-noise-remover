@@ -5,6 +5,7 @@ import { Button } from '@/app/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/app/components/ui/card'
 import { Label } from '@/app/components/ui/label'
 import { Separator } from '@/app/components/ui/separator'
+import { filterAllowedMediaFiles } from './media-file'
 
 interface DropZoneProps {
   onFileSelected: (paths: string[]) => void
@@ -15,6 +16,7 @@ interface DropZoneProps {
 
 export function DropZone({ onFileSelected, onFileRemove, selectedFiles, disabled }: DropZoneProps) {
   const [isDragActive, setIsDragActive] = useState(false)
+  const [formatError, setFormatError] = useState<string | null>(null)
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault()
@@ -33,8 +35,12 @@ export function DropZone({ onFileSelected, onFileRemove, selectedFiles, disabled
     if (!files.length) return
     const getPaths = window.videoApi?.getPathsForFiles
     const paths = getPaths ? getPaths(files) : []
-    if (paths.length) {
-      onFileSelected(paths)
+    const valid = filterAllowedMediaFiles(paths)
+    if (valid.length) {
+      setFormatError(null)
+      onFileSelected(valid)
+    } else if (paths.length) {
+      setFormatError('Formato não suportado. Use: mp4, mp3, wav, mov, avi, mkv.')
     }
   }
 
@@ -42,6 +48,7 @@ export function DropZone({ onFileSelected, onFileRemove, selectedFiles, disabled
     if (window.videoApi?.openFileDialog) {
       const paths = await window.videoApi.openFileDialog()
       if (paths) {
+        setFormatError(null)
         onFileSelected(paths)
       }
     }
@@ -95,6 +102,7 @@ export function DropZone({ onFileSelected, onFileRemove, selectedFiles, disabled
             </Button>
           )}
         </div>
+        {formatError && <div className="text-xs text-destructive">{formatError}</div>}
       </CardContent>
     </Card>
   )

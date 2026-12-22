@@ -6,6 +6,7 @@ import { DropZone } from './drop-zone'
 import { ParameterInputs } from './parameter-inputs'
 import { ProcessSection } from './process-section'
 import { Separator } from '@/app/components/ui/separator'
+import { filterAllowedMediaFiles } from './media-file'
 
 interface DenoiseParams {
   vadThreshold: number
@@ -104,8 +105,11 @@ export function DenoiserPage() {
       if (!files.length) return
       const getPaths = window.videoApi?.getPathsForFiles
       const paths = getPaths ? getPaths(files) : []
-      if (paths.length) {
-        handleFileSelected(paths)
+      const valid = filterAllowedMediaFiles(paths)
+      if (valid.length) {
+        handleFileSelected(valid)
+      } else if (paths.length) {
+        setStatus('Formato não suportado. Use: mp4, mp3, wav, mov, avi, mkv.')
       }
     }
     window.addEventListener('dragover', onDragOver)
