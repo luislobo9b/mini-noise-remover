@@ -1,9 +1,9 @@
 import { useEffect, type ReactNode } from 'react'
-import { Minus, Square, Copy, X, Sun, Moon } from 'lucide-react'
+import { Minus, Square, Copy, X, Sun, Moon, Monitor } from 'lucide-react'
 import { conveyor } from '@/conveyor/client'
 import { cn } from '@/lib/utils'
 import { useWindowStore } from './window-store'
-import { useThemeStore } from './theme-store'
+import { useThemeStore, type Theme } from './theme-store'
 import { TitlebarMenu } from './titlebar-menu'
 
 /**
@@ -52,10 +52,16 @@ export function Titlebar({ title = 'Mini Noise Remover'  }: { title?: string }) 
 
 function ThemeToggle() {
   const theme = useThemeStore((s) => s.theme)
-  const toggle = useThemeStore((s) => s.toggle)
-  const Icon = theme === 'dark' ? Sun : Moon
+  const setTheme = useThemeStore((s) => s.setTheme)
+
+  const order: Theme[] = ['light', 'dark', 'system']
+  const currentIndex = order.indexOf(theme)
+  const nextTheme = order[(currentIndex + 1) % order.length]
+
+  const Icon = theme === 'dark' ? Sun : theme === 'light' ? Moon : Monitor
+
   return (
-    <ControlButton label="Toggle theme" onClick={toggle}>
+    <ControlButton label="Toggle theme" onClick={() => setTheme(nextTheme)}>
       <Icon className="size-4" />
     </ControlButton>
   )

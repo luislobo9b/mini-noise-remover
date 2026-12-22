@@ -13,11 +13,11 @@ export function WindowFrame({ title, children }: { title?: string; children: Rea
   const setInit = useWindowStore((s) => s.setInit)
   const setFocused = useWindowStore((s) => s.setFocused)
   const setMaximized = useWindowStore((s) => s.setMaximized)
-  const theme = useThemeStore((s) => s.theme)
+  const effectiveTheme = useThemeStore((s) => s.effectiveTheme)
 
   useLayoutEffect(() => {
-    document.documentElement.classList.toggle('dark', theme === 'dark')
-  }, [theme])
+    document.documentElement.classList.toggle('dark', effectiveTheme === 'dark')
+  }, [effectiveTheme])
 
   useEffect(() => {
     conveyor.window

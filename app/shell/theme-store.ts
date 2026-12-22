@@ -1,15 +1,23 @@
 import { flushSync } from 'react-dom'
 import { create } from 'zustand'
 
-export type Theme = 'light' | 'dark'
+export type Theme = 'light' | 'dark' | 'system'
 
 const STORAGE_KEY = 'era-theme'
 
+function matchesDark(): boolean {
+  return typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches
+}
+
 function initialTheme(): Theme {
   const saved = typeof localStorage !== 'undefined' ? localStorage.getItem(STORAGE_KEY) : null
-  if (saved === 'light' || saved === 'dark') return saved
-  // No saved preference → follow the OS, defaulting to dark.
-  return typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+  if (saved === 'light' || saved === 'dark' || saved === 'system') return saved
+  return 'system'
+}
+
+function effectiveTheme(theme: Theme): 'light' | 'dark' {
+  if (theme !== 'system') return theme
+  return matchesDark() ? 'dark' : 'light'
 }
 
 /**
@@ -40,16 +48,39 @@ function withTransition(apply: () => void): void {
 
 interface ThemeState {
   theme: Theme
+  effectiveTheme: 'light' | 'dark'
   setTheme: (theme: Theme) => void
   toggle: () => void
 }
 
-/** Light/dark theme, persisted to localStorage. WindowFrame applies it as a `.dark` class on <html>. */
-export const useThemeStore = create<ThemeState>((set, get) => ({
-  theme: initialTheme(),
-  setTheme: (theme) => {
-    localStorage.setItem(STORAGE_KEY, theme)
-    withTransition(() => set({ theme }))
-  },
-  toggle: () => get().setTheme(get().theme === 'dark' ? 'light' : 'dark'),
-}))
+/** Light/dark/system theme, persisted to localStorage. WindowFrame applies it as a `.dark` class on <html>. */
+export const useThemeStore = create<ThemeState>((set, get) => {
+  const theme = initialTheme()
+  return {
+    theme,
+    effectiveTheme: effectiveTheme(theme),
+    setTheme: (nextTheme) => {
+      localStorage.setItem(STORAGE_KEY, nextTheme)
+      const eff = effectiveTheme(nextTheme)
+      withTransition(() => set({ theme: nextTheme, effectiveTheme: eff }))
+    },
+    toggle: () => {
+      const order: Theme[] = ['light', 'dark', 'system']
+      const current = get().theme
+      const next = order[(order.indexOf(current) + 1) % order.length]
+      get().setTheme(next)
+    },
+  }
+})
+
+// Siga as mudanças de tema do Windows quando estiver em modo system.
+if (typeof matchMedia !== 'undefined') {
+  const media = matchMedia('(prefers-color-scheme: dark)')
+  const handleChange = () => {
+    const store = useThemeStore.getState()
+    if (store.theme === 'system') {
+      store.setTheme('system')
+    }
+  }
+  media.addEventListener?.('change', handleChange)
+}
