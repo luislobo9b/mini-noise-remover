@@ -1,19 +1,19 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { Button } from '@/app/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/app/components/ui/card'
 import { Label } from '@/app/components/ui/label'
 import { Separator } from '@/app/components/ui/separator'
 
 interface DropZoneProps {
-  onFileSelected: (path: string) => void
+  onFileSelected: (paths: string[]) => void
   onFileRemove: () => void
-  selectedFile: string | null
+  selectedFiles: string[]
   disabled: boolean
 }
 
-export function DropZone({ onFileSelected, onFileRemove, selectedFile, disabled }: DropZoneProps) {
+export function DropZone({ onFileSelected, onFileRemove, selectedFiles, disabled }: DropZoneProps) {
   const [isDragActive, setIsDragActive] = useState(false)
 
   const handleDragOver = (e: React.DragEvent) => {
@@ -29,28 +29,35 @@ export function DropZone({ onFileSelected, onFileRemove, selectedFile, disabled 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault()
     setIsDragActive(false)
-    const file = e.dataTransfer.files[0] as File & { path?: string }
-    if (file && file.path) {
-      onFileSelected(file.path)
+    const files = Array.from(e.dataTransfer.files ?? [])
+      .map((f) => (f as File & { path?: string }).path)
+      .filter((p): p is string => Boolean(p))
+    if (files.length) {
+      onFileSelected(files)
     }
   }
 
   const handleBrowse = async () => {
     if (window.videoApi?.openFileDialog) {
-      const path = await window.videoApi.openFileDialog()
-      if (path) {
-        onFileSelected(path)
+      const paths = await window.videoApi.openFileDialog()
+      if (paths) {
+        onFileSelected(paths)
       }
     }
   }
 
-  const accept = 'video/*, audio/*'
+  const hasSelection = selectedFiles.length > 0
+  const label = hasSelection
+    ? selectedFiles.length === 1
+      ? `Arquivo: ${selectedFiles[0].split('\\').pop() ?? selectedFiles[0]}`
+      : `${selectedFiles.length} arquivos selecionados`
+    : 'nenhum selecionado'
 
   return (
     <Card className="border w-full">
       <CardHeader>
         <CardTitle className="text-sm font-medium">Arquivo de entrada</CardTitle>
-        <CardDescription>Clique na área ou solte um arquivo de vídeo ou áudio.</CardDescription>
+        <CardDescription>Clique na área ou solte um ou mais arquivos de vídeo ou áudio.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         <div
@@ -66,7 +73,7 @@ export function DropZone({ onFileSelected, onFileRemove, selectedFile, disabled 
         >
           {isDragActive ? (
             <>
-              <span className="text-primary font-medium mb-2">Solte o arquivo aqui</span>
+              <span className="text-primary font-medium mb-2">Solte os arquivos aqui</span>
               <span className="text-sm text-muted-foreground">Largue para processar</span>
             </>
           ) : (
@@ -79,9 +86,9 @@ export function DropZone({ onFileSelected, onFileRemove, selectedFile, disabled 
         <Separator orientation="horizontal" className="w-full" />
         <div className="flex w-full items-center justify-between gap-2">
           <Label htmlFor="file-path" className="text-sm truncate max-w-[220px]">
-            Arquivo: {selectedFile ? (selectedFile.split('\\').pop() ?? selectedFile) : 'nenhum selecionado'}
+            Arquivo: {label}
           </Label>
-          {selectedFile && (
+          {hasSelection && (
             <Button variant="destructive" size="sm" onClick={onFileRemove} disabled={disabled}>
               Remover
             </Button>

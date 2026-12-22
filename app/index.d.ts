@@ -45,7 +45,7 @@ interface VideoApi {
       retroactiveVadGracePeriod: string
     }
   }) => Promise<{ success: boolean; output?: string; previewUrl?: string; error?: string }>
-  openFileDialog: () => Promise<string | null>
+  openFileDialog: () => Promise<string[] | null>
   checkMelt: () => Promise<{ available: boolean; path: string }>
   onProcessProgress: (callback: (percent: number) => void) => () => void
   saveResult: (outputPath: string) => Promise<{

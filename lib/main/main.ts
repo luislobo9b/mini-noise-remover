@@ -261,11 +261,11 @@ ipcMain.handle('save-result', async (_event, { outputPath }: { outputPath: strin
 
 ipcMain.handle('open-file-dialog', async () => {
   const result = await dialog.showOpenDialog({
-    properties: ['openFile'],
+    properties: ['openFile', 'multiSelections'],
     filters: [{ name: 'Áudio/Vídeo', extensions: ['mp4', 'mp3', 'wav', 'mov', 'avi', 'mkv'] }],
   })
   if (!result.canceled && result.filePaths.length > 0) {
-    return result.filePaths[0]
+    return result.filePaths
   }
   return null
 })

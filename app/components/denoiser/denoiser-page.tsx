@@ -14,7 +14,7 @@ interface DenoiseParams {
 }
 
 export function DenoiserPage() {
-  const [selectedFile, setSelectedFile] = useState<string | null>(null)
+  const [selectedFiles, setSelectedFiles] = useState<string[]>([])
   const [params, setParams] = useState<DenoiseParams>({
     vadThreshold: 49,
     vadGracePeriod: 500,
@@ -26,16 +26,20 @@ export function DenoiserPage() {
   const [meltAvailable, setMeltAvailable] = useState<boolean | null>(null)
 
   const handleFileSelected = useCallback(
-    (path: string) => {
-      setSelectedFile(path)
+    (paths: string[]) => {
+      setSelectedFiles(paths)
       setProgress(0)
-      setStatus('Arquivo selecionado. Pronto para processar.')
+      setStatus(
+        paths.length === 1
+          ? 'Arquivo selecionado. Pronto para processar.'
+          : `${paths.length} arquivo(s) selecionado(s). Pronto para processar.`
+      )
     },
     []
   )
 
   const handleFileRemove = useCallback(() => {
-    setSelectedFile(null)
+    setSelectedFiles([])
     setProgress(0)
     setStatus('Nenhum arquivo selecionado.')
   }, [])
@@ -44,47 +48,47 @@ export function DenoiserPage() {
     setParams(next)
   }, [])
 
+  const outputPathFor = (input: string): string => {
+    const lastDot = input.lastIndexOf('.')
+    const lastSep = Math.max(input.lastIndexOf('/'), input.lastIndexOf('\\'))
+    const baseName = lastSep !== -1 ? input.slice(lastSep + 1) : input
+    if (lastDot > lastSep && lastDot !== -1) {
+      const name = baseName.slice(0, lastDot - (lastSep + 1))
+      const ext = baseName.slice(lastDot - (lastSep + 1))
+      const dir = input.slice(0, lastSep + 1)
+      return `${dir}${name}_denoised${ext}`
+    }
+    const dir = input.endsWith('\\') || input.endsWith('/') ? input : input + '\\'
+    return `${dir}${baseName}_denoised`
+  }
+
   const handleProcess = useCallback(async () => {
-    if (!selectedFile || processing || !window.videoApi) return
+    if (selectedFiles.length === 0 || processing || !window.videoApi) return
 
     setProcessing(true)
     setProgress(0)
     setStatus('Processando...')
 
-    const { name, ext, dir } = (() => {
-      const lastDot = selectedFile.lastIndexOf('.')
-      const lastSep = Math.max(selectedFile.lastIndexOf('/'), selectedFile.lastIndexOf('\\'))
-      const baseName = lastSep !== -1 ? selectedFile.slice(lastSep + 1) : selectedFile
-      if (lastDot > lastSep && lastDot !== -1) {
-        return {
-          name: baseName.slice(0, lastDot - (lastSep + 1)),
-          ext: baseName.slice(lastDot - (lastSep + 1)),
-          dir: selectedFile.slice(0, lastSep + 1),
-        }
-      }
-      return {
-        name: baseName,
-        ext: '',
-        dir: selectedFile.endsWith('\\') || selectedFile.endsWith('/') ? selectedFile : selectedFile + '\\',
-      }
-    })()
-    const output = `${dir}${name}_denoised${ext}`
-
     try {
-      const result = await window.videoApi.processVideo({
-        input: selectedFile,
-        output,
-        params: {
-          vadThreshold: String(params.vadThreshold),
-          vadGracePeriod: String(params.vadGracePeriod),
-          retroactiveVadGracePeriod: String(params.retroactiveVadGracePeriod),
-        },
-      })
-      if (!result.success) {
-        throw new Error(result.error ?? 'Falha no processamento')
+      for (let i = 0; i < selectedFiles.length; i++) {
+        const input = selectedFiles[i]
+        setStatus(`Processando ${i + 1} de ${selectedFiles.length}...`)
+        const output = outputPathFor(input)
+        const result = await window.videoApi.processVideo({
+          input,
+          output,
+          params: {
+            vadThreshold: String(params.vadThreshold),
+            vadGracePeriod: String(params.vadGracePeriod),
+            retroactiveVadGracePeriod: String(params.retroactiveVadGracePeriod),
+          },
+        })
+        if (!result.success) {
+          throw new Error(result.error ?? 'Falha no processamento')
+        }
+        setProgress(((i + 1) / selectedFiles.length) * 100)
       }
-      setProgress(100)
-      setStatus('Concluído com sucesso')
+      setStatus(`Concluído: ${selectedFiles.length} arquivo(s)`)
     } catch (err: any) {
       console.error('[process-video] erro:', err)
       const errorMsg = err?.error || err?.message || String(err)
@@ -92,7 +96,7 @@ export function DenoiserPage() {
     } finally {
       setProcessing(false)
     }
-  }, [selectedFile, processing, params])
+  }, [selectedFiles, processing, params])
 
   // Captura drag & drop de arquivos vindos do sistema (explorador de arquivos) em qualquer ponto da janela.
   // O Electron tenta navegar para o arquivo ao soltar; preventDefault impede isso e permite ler o caminho.
@@ -103,12 +107,11 @@ export function DenoiserPage() {
     const onDrop = (e: DragEvent) => {
       e.preventDefault()
       if (!e.dataTransfer) return
-      const file = e.dataTransfer.files[0] as File & { path?: string }
-      if (file) {
-        const path = file.path ?? file.name
-        if (path) {
-          handleFileSelected(path)
-        }
+      const paths = Array.from(e.dataTransfer.files ?? [])
+        .map((f) => (f as File & { path?: string }).path)
+        .filter((p): p is string => Boolean(p))
+      if (paths.length) {
+        handleFileSelected(paths)
       }
     }
     window.addEventListener('dragover', onDragOver)
@@ -131,7 +134,7 @@ export function DenoiserPage() {
     return window.videoApi.onProcessProgress((percent) => setProgress(percent))
   }, [])
 
-  const disabled = !selectedFile || !meltAvailable
+  const disabled = selectedFiles.length === 0 || !meltAvailable
 
   return (
     <div className="space-y-6 p-6">
@@ -147,7 +150,7 @@ export function DenoiserPage() {
         <DropZone
           onFileSelected={handleFileSelected}
           onFileRemove={handleFileRemove}
-          selectedFile={selectedFile}
+          selectedFiles={selectedFiles}
           disabled={processing}
         />
         <Separator orientation="horizontal" className="w-full" />
