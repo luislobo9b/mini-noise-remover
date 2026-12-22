@@ -34,3 +34,20 @@ declare module '*.web' {
   const content: string
   export default content
 }
+
+interface VideoApi {
+  processVideo: (payload: {
+    input: string
+    output: string
+    params: {
+      vadThreshold: string
+      vadGracePeriod: string
+      retroactiveVadGracePeriod: string
+    }
+  }) => Promise<{ success: boolean; output?: string; error?: string }>
+  openFileDialog: () => Promise<string | null>
+}
+
+declare interface Window {
+  videoApi?: VideoApi
+}

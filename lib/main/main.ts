@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain } from 'electron'
+import { app, BrowserWindow, ipcMain, dialog } from 'electron'
 import { electronApp, optimizer } from '@electron-toolkit/utils'
 import { openAppWindow } from './app'
 import { registerResourcesProtocol } from './protocols'
@@ -36,6 +36,17 @@ ipcMain.handle(
     })
   }
 )
+
+ipcMain.handle('open-file-dialog', async () => {
+  const result = await dialog.showOpenDialog({
+    properties: ['openFile'],
+    filters: [{ name: 'Áudio/Vídeo', extensions: ['mp4', 'mp3', 'wav', 'mov', 'avi', 'mkv'] }],
+  })
+  if (!result.canceled && result.filePaths.length > 0) {
+    return result.filePaths[0]
+  }
+  return null
+})
 
 // Chromium only auto-detects a keyring on desktops it recognizes, so on anything else (Hyprland,
 // sway, bare WMs) safeStorage silently degrades to `basic_text` and reports itself unavailable.

@@ -9,4 +9,5 @@ exposeConveyor()
 contextBridge.exposeInMainWorld('videoApi', {
   processVideo: (payload: { input: string; output: string; params: { vadThreshold: string; vadGracePeriod: string; retroactiveVadGracePeriod: string } }) =>
     ipcRenderer.invoke('process-video', payload),
+  openFileDialog: () => ipcRenderer.invoke('open-file-dialog'),
 })
