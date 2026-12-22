@@ -46,6 +46,7 @@ interface VideoApi {
     }
   }) => Promise<{ success: boolean; output?: string; error?: string }>
   openFileDialog: () => Promise<string | null>
+  checkMelt: () => Promise<{ available: boolean; path: string }>
 }
 
 declare interface Window {

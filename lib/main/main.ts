@@ -93,6 +93,16 @@ ipcMain.handle('open-file-dialog', async () => {
   return null
 })
 
+ipcMain.handle('check-melt', async () => {
+  const meltBin = findMelt()
+  try {
+    execSync(`"${meltBin}" -version`, { stdio: 'ignore' })
+    return { available: true, path: meltBin }
+  } catch {
+    return { available: false, path: meltBin }
+  }
+})
+
 // Chromium only auto-detects a keyring on desktops it recognizes, so on anything else (Hyprland,
 // sway, bare WMs) safeStorage silently degrades to `basic_text` and reports itself unavailable.
 // Naming the backend opts back in where a secret service is actually running; if none is, Chromium

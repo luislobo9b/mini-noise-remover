@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import { Alert, AlertDescription } from '@/app/components/ui/alert'
 import { DropZone } from './drop-zone'
 import { ParameterInputs } from './parameter-inputs'
 import { ProcessSection } from './process-section'
@@ -25,6 +26,7 @@ export function DenoiserPage() {
   const [status, setStatus] = useState('Pronto para processar')
   const [outputPath, setOutputPath] = useState<string | null>(null)
   const [showPreview, setShowPreview] = useState(false)
+  const [meltAvailable, setMeltAvailable] = useState<boolean | null>(null)
 
   const handleFileSelected = useCallback((path: string) => {
     setSelectedFile(path)
@@ -121,10 +123,24 @@ export function DenoiserPage() {
     }
   }, [handleFileSelected])
 
-  const disabled = !selectedFile
+  // Verifica se o binário melt está disponível ao montar.
+  useEffect(() => {
+    if (!window.videoApi?.checkMelt) return
+    window.videoApi.checkMelt().then((r) => setMeltAvailable(r.available))
+  }, [])
+
+  const disabled = !selectedFile || !meltAvailable
 
   return (
     <div className="space-y-6 p-6">
+      {meltAvailable === false && (
+        <Alert variant="destructive">
+          <AlertDescription>
+            O binário <code>melt</code> (MLT) não foi encontrado no sistema. Instale o MLT e o plugin LADSPA librnnoise
+            (ID 9354877) antes de processar. Consulte o checklist do PLANO_ELECTRON_MLT.md.
+          </AlertDescription>
+        </Alert>
+      )}
       <div className="flex flex-col gap-4">
         <DropZone
           onFileSelected={handleFileSelected}

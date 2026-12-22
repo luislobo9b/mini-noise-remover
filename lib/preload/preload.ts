@@ -13,4 +13,5 @@ contextBridge.exposeInMainWorld('videoApi', {
     params: { vadThreshold: string; vadGracePeriod: string; retroactiveVadGracePeriod: string }
   }) => ipcRenderer.invoke('process-video', payload),
   openFileDialog: () => ipcRenderer.invoke('open-file-dialog'),
+  checkMelt: () => ipcRenderer.invoke('check-melt'),
 })
