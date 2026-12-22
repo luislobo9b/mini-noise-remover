@@ -16,17 +16,24 @@ interface DenoiseParams {
 // Em desenvolvimento (npm run dev), app.getAppPath() aponta para a raiz do projeto e os binários estão em resources/mlt/.
 // Em produção (app empacotado), process.resourcesPath aponta para resources/ (onde electron-builder coloca extraResources),
 // então os binários estão diretamente em mlt/ dentro de resourcesPath.
-function meltPaths(): string[] {
+function mltRoot(): string {
   const devRoot = app.getAppPath()
   const prodRoot = process.resourcesPath
-  const candidates: string[] = []
   if (devRoot) {
-    candidates.push(join(devRoot, 'resources', 'mlt', 'bin', 'melt.exe'))
-    candidates.push(join(devRoot, 'resources', 'mlt', 'bin', 'melt'))
+    return join(devRoot, 'resources', 'mlt')
   }
   if (prodRoot) {
-    candidates.push(join(prodRoot, 'mlt', 'bin', 'melt.exe'))
-    candidates.push(join(prodRoot, 'mlt', 'bin', 'melt'))
+    return join(prodRoot, 'mlt')
+  }
+  return ''
+}
+
+function meltPaths(): string[] {
+  const root = mltRoot()
+  const candidates: string[] = []
+  if (root) {
+    candidates.push(join(root, 'bin', 'melt.exe'))
+    candidates.push(join(root, 'bin', 'melt'))
   }
   candidates.push('melt')
   if (process.platform === 'win32') {
@@ -40,14 +47,10 @@ function meltPaths(): string[] {
 }
 
 function ladspaPaths(): string[] {
-  const devRoot = app.getAppPath()
-  const prodRoot = process.resourcesPath
+  const root = mltRoot()
   const candidates: string[] = []
-  if (devRoot) {
-    candidates.push(join(devRoot, 'resources', 'mlt', 'lib', 'ladspa'))
-  }
-  if (prodRoot) {
-    candidates.push(join(prodRoot, 'mlt', 'lib', 'ladspa'))
+  if (root) {
+    candidates.push(join(root, 'lib', 'ladspa'))
   }
   return candidates
 }
@@ -104,7 +107,7 @@ ipcMain.handle(
         env: {
           ...process.env,
           LADSPA_PATH: ladspaPath(),
-          MLT_PREFIX: meltPaths()[0] ?? '',
+          MLT_PREFIX: mltRoot(),
         },
       })
       let errOutput = ''

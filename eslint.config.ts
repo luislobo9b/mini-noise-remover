@@ -11,6 +11,7 @@ export default [
       'build/**',
       'out/**',
       'scripts/**', // plain node build scripts, outside the tsconfig project
+      'resources/**', // binários do MLT (portable, não são código-fonte)
 
       '.vscode/**',
       '.git/**',
