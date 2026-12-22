@@ -2,8 +2,7 @@
 
 import { useRef, useState } from 'react'
 import { Button } from '@/app/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/app/components/ui/card'
-import { Input } from '@/app/components/ui/input'
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/app/components/ui/card'
 import { Label } from '@/app/components/ui/label'
 import { Separator } from '@/app/components/ui/separator'
 
@@ -16,7 +15,6 @@ interface DropZoneProps {
 
 export function DropZone({ onFileSelected, onFileRemove, selectedFile, disabled }: DropZoneProps) {
   const [isDragActive, setIsDragActive] = useState(false)
-  const fileInputRef = useRef<HTMLInputElement>(null)
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault()
@@ -37,34 +35,26 @@ export function DropZone({ onFileSelected, onFileRemove, selectedFile, disabled 
     }
   }
 
-  const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0] as File & { path?: string }
-    if (file && file.path) {
-      onFileSelected(file.path)
-    }
-  }
-
   const handleBrowse = async () => {
     if (window.videoApi?.openFileDialog) {
       const path = await window.videoApi.openFileDialog()
       if (path) {
         onFileSelected(path)
       }
-    } else if (fileInputRef.current) {
-      fileInputRef.current.click()
     }
   }
 
   const accept = 'video/*, audio/*'
 
   return (
-    <Card className="border">
+    <Card className="border w-full">
       <CardHeader>
         <CardTitle className="text-sm font-medium">Arquivo de entrada</CardTitle>
-        <CardDescription>Solte um arquivo de vídeo ou áudio na área abaixo, ou clique em Procurar.</CardDescription>
+        <CardDescription>Clique na área ou solte um arquivo de vídeo ou áudio.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         <div
+          onClick={handleBrowse}
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
@@ -87,8 +77,8 @@ export function DropZone({ onFileSelected, onFileRemove, selectedFile, disabled 
           )}
         </div>
         <Separator orientation="horizontal" className="w-full" />
-        <div className="flex items-center gap-2">
-          <Label htmlFor="file-path" className="text-sm">
+        <div className="flex items-center gap-2 w-full">
+          <Label htmlFor="file-path" className="text-sm truncate max-w-[220px]">
             Arquivo: {selectedFile ? (selectedFile.split('\\').pop() ?? selectedFile) : 'nenhum selecionado'}
           </Label>
           {selectedFile && (
@@ -96,27 +86,6 @@ export function DropZone({ onFileSelected, onFileRemove, selectedFile, disabled 
               Remover
             </Button>
           )}
-        </div>
-        <div className="flex items-center gap-2 w-full">
-          <Input
-            id="file-path"
-            type="text"
-            readOnly
-            value={selectedFile ?? ''}
-            placeholder="Nenhum arquivo selecionado"
-            className="flex-1"
-            disabled
-          />
-          <Button onClick={handleBrowse} disabled={disabled}>
-            {disabled ? 'Aguardando...' : 'Procurar...'}
-          </Button>
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept={accept}
-            style={{ display: 'none' }}
-            onChange={handleFileInputChange}
-          />
         </div>
       </CardContent>
     </Card>
