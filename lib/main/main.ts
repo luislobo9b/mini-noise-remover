@@ -276,7 +276,6 @@ ipcMain.handle(
     const lastDot = input.lastIndexOf('.')
     const lastSep = Math.max(input.lastIndexOf('/'), input.lastIndexOf('\\'))
     const base = lastSep !== -1 ? input.slice(lastSep + 1) : input
-    const name = lastDot > lastSep ? base.slice(0, lastDot - (lastSep + 1)) : base
     const ext = lastDot > lastSep ? base.slice(lastDot - (lastSep + 1)) : ''
     const dir = lastSep !== -1 ? input.slice(0, lastSep + 1) : input.endsWith('\\') || input.endsWith('/') ? input : input + '\\'
     let counter = 0
