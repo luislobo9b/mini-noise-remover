@@ -20,4 +20,6 @@ contextBridge.exposeInMainWorld('videoApi', {
     return () => ipcRenderer.removeListener('process-progress', listener)
   },
   saveResult: (outputPath: string) => ipcRenderer.invoke('save-result', { outputPath }),
+  resolveOutputPath: (payload: { input: string; vadThreshold: string }) =>
+    ipcRenderer.invoke('resolve-output-path', payload),
 })

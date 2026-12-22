@@ -54,6 +54,7 @@ interface VideoApi {
     path?: string
     error?: string
   }>
+  resolveOutputPath: (payload: { input: string; vadThreshold: string }) => Promise<string>
 }
 
 declare interface Window {

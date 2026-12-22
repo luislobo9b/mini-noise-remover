@@ -48,20 +48,6 @@ export function DenoiserPage() {
     setParams(next)
   }, [])
 
-  const outputPathFor = (input: string): string => {
-    const lastDot = input.lastIndexOf('.')
-    const lastSep = Math.max(input.lastIndexOf('/'), input.lastIndexOf('\\'))
-    const baseName = lastSep !== -1 ? input.slice(lastSep + 1) : input
-    if (lastDot > lastSep && lastDot !== -1) {
-      const name = baseName.slice(0, lastDot - (lastSep + 1))
-      const ext = baseName.slice(lastDot - (lastSep + 1))
-      const dir = input.slice(0, lastSep + 1)
-      return `${dir}${name}_denoised${ext}`
-    }
-    const dir = input.endsWith('\\') || input.endsWith('/') ? input : input + '\\'
-    return `${dir}${baseName}_denoised`
-  }
-
   const handleProcess = useCallback(async () => {
     if (selectedFiles.length === 0 || processing || !window.videoApi) return
 
@@ -73,7 +59,10 @@ export function DenoiserPage() {
       for (let i = 0; i < selectedFiles.length; i++) {
         const input = selectedFiles[i]
         setStatus(`Processando ${i + 1} de ${selectedFiles.length}...`)
-        const output = outputPathFor(input)
+        const output = await window.videoApi.resolveOutputPath({
+          input,
+          vadThreshold: String(params.vadThreshold),
+        })
         const result = await window.videoApi.processVideo({
           input,
           output,

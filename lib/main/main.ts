@@ -270,6 +270,25 @@ ipcMain.handle('open-file-dialog', async () => {
   return null
 })
 
+ipcMain.handle(
+  'resolve-output-path',
+  async (_event, { input, vadThreshold }: { input: string; vadThreshold: string }) => {
+    const lastDot = input.lastIndexOf('.')
+    const lastSep = Math.max(input.lastIndexOf('/'), input.lastIndexOf('\\'))
+    const base = lastSep !== -1 ? input.slice(lastSep + 1) : input
+    const name = lastDot > lastSep ? base.slice(0, lastDot - (lastSep + 1)) : base
+    const ext = lastDot > lastSep ? base.slice(lastDot - (lastSep + 1)) : ''
+    const dir = lastSep !== -1 ? input.slice(0, lastSep + 1) : input.endsWith('\\') || input.endsWith('/') ? input : input + '\\'
+    let counter = 0
+    let candidate = `${dir}denoised-${vadThreshold}${ext}`
+    while (existsSync(candidate)) {
+      counter += 1
+      candidate = `${dir}denoised-${vadThreshold} (${counter})${ext}`
+    }
+    return candidate
+  }
+)
+
 ipcMain.handle('check-melt', async () => {
   const meltBin = findMelt()
   return { available: existsSync(meltBin), path: meltBin }
