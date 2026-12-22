@@ -30,7 +30,7 @@ export function WindowFrame({ title, children }: { title?: string; children: Rea
   conveyor.window.onMaximizeChange.useEvent(setMaximized)
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-background text-foreground">
+    <div className="flex h-screen flex-col overflow-hidden rounded-2xl bg-background text-foreground">
       <Titlebar title={title} />
       <main className="min-h-0 flex-1 bg-background">
         <ScrollArea type="always" className="h-full w-full">
