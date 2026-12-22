@@ -93,7 +93,7 @@ ipcMain.handle(
     const meltBin = findMelt()
     console.log(`[process-video] input=${input} output=${output} params=${JSON.stringify(params)}`)
     return new Promise<{ success: boolean; output?: string; error?: string }>((resolve, reject) => {
-      const args = [
+      const baseArgs = [
         '-filter',
         'ladspa.9354877',
         `2=${params.vadThreshold}`,
@@ -103,32 +103,51 @@ ipcMain.handle(
         'avformat:' + output,
         input,
       ]
-      const proc = spawn(meltBin, args, {
-        env: {
-          ...process.env,
-          LADSPA_PATH: ladspaPath(),
-          MLT_PREFIX: mltRoot(),
-        },
-      })
-      let errOutput = ''
-      proc.stderr.on('data', (d) => {
-        errOutput += d.toString()
-      })
-      proc.on('error', (err) => {
-        const msg = `Não foi possível executar o melt (${meltBin}). Verifique se o MLT está instalado e o binário 'melt' está no PATH do sistema. Detalhe: ${serializeError(err)}`
-        console.error('[process-video] spawn error:', msg)
-        reject({ success: false, error: msg })
-      })
-      proc.on('close', (code) => {
-        if (code === 0) {
-          console.log('[process-video] concluído com sucesso')
-          resolve({ success: true, output })
-        } else {
-          const msg = errOutput || `exit code ${code}`
-          console.error('[process-video] melt falhou:', msg)
-          reject({ success: false, error: msg })
-        }
-      })
+
+      // No Windows, o caractere especial (ex: "ã") precisa da code page UTF-8 (65001)
+      // para ser lido corretamente pelo melt. Tenta direto, e se falhar, envolve em
+      // cmd /c chcp 65001 para forçar UTF-8.
+      const trySpawn = (useCmdWrapper: boolean) => {
+        const args = useCmdWrapper ? ['/c', `chcp 65001 >nul & "${meltBin}"`, ...baseArgs] : baseArgs
+        const bin = useCmdWrapper ? 'cmd.exe' : meltBin
+        const proc = spawn(bin, args, {
+          env: {
+            ...process.env,
+            LADSPA_PATH: ladspaPath(),
+            MLT_PREFIX: mltRoot(),
+          },
+        })
+        let errOutput = ''
+        proc.stderr.on('data', (d) => {
+          errOutput += d.toString()
+        })
+        proc.on('error', (err) => {
+          const msg = `Não foi possível executar o melt. Detalhe: ${serializeError(err)}`
+          console.error('[process-video] spawn error:', msg)
+          if (!useCmdWrapper) {
+            // Tenta com o wrapper cmd como fallback
+            trySpawn(true)
+          } else {
+            reject({ success: false, error: msg })
+          }
+        })
+        proc.on('close', (code) => {
+          if (code === 0) {
+            console.log('[process-video] concluído com sucesso')
+            resolve({ success: true, output })
+          } else {
+            const msg = errOutput || `exit code ${code}`
+            console.error('[process-video] melt falhou:', msg)
+            if (!useCmdWrapper) {
+              trySpawn(true)
+            } else {
+              reject({ success: false, error: msg })
+            }
+          }
+        })
+      }
+
+      trySpawn(false)
     })
   }
 )
