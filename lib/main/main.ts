@@ -28,10 +28,25 @@ function findMelt(): string {
   return 'melt'
 }
 
+function serializeError(err: unknown): string {
+  if (err instanceof Error) {
+    return `${err.name}: ${err.message}\n${err.stack ?? ''}`
+  }
+  if (typeof err === 'object' && err !== null) {
+    try {
+      return JSON.stringify(err)
+    } catch {
+      return String(err)
+    }
+  }
+  return String(err)
+}
+
 ipcMain.handle(
   'process-video',
   async (_, { input, output, params }: { input: string; output: string; params: DenoiseParams }) => {
     const meltBin = findMelt()
+    console.log(`[process-video] input=${input} output=${output} params=${JSON.stringify(params)}`)
     return new Promise<{ success: boolean; output?: string; error?: string }>((resolve, reject) => {
       const args = [
         '-filter',
@@ -49,14 +64,19 @@ ipcMain.handle(
         errOutput += d.toString()
       })
       proc.on('error', (err) => {
-        reject({
-          success: false,
-          error: `Não foi possível executar o melt (${meltBin}). Verifique se o MLT está instalado e o binário 'melt' está no PATH do sistema. Detalhe: ${err.message}`,
-        })
+        const msg = `Não foi possível executar o melt (${meltBin}). Verifique se o MLT está instalado e o binário 'melt' está no PATH do sistema. Detalhe: ${serializeError(err)}`
+        console.error('[process-video] spawn error:', msg)
+        reject({ success: false, error: msg })
       })
       proc.on('close', (code) => {
-        if (code === 0) resolve({ success: true, output })
-        else reject({ success: false, error: errOutput || `exit code ${code}` })
+        if (code === 0) {
+          console.log('[process-video] concluído com sucesso')
+          resolve({ success: true, output })
+        } else {
+          const msg = errOutput || `exit code ${code}`
+          console.error('[process-video] melt falhou:', msg)
+          reject({ success: false, error: msg })
+        }
       })
     })
   }
