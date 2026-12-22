@@ -51,7 +51,23 @@ export function DenoiserPage() {
     setProgress(0)
     setStatus('Processando...')
 
-    const output = selectedFile.replace(/\.(mp4|wav|mp3|mov|avi|mkv)$/i, '_denoised$1')
+    const { name, ext, dir } = (() => {
+      const lastDot = selectedFile.lastIndexOf('.')
+      const lastSep = Math.max(selectedFile.lastIndexOf('/'), selectedFile.lastIndexOf('\\'))
+      if (lastDot > lastSep && lastDot !== -1) {
+        return {
+          name: selectedFile.slice(0, lastDot),
+          ext: selectedFile.slice(lastDot),
+          dir: selectedFile.slice(0, lastSep + 1),
+        }
+      }
+      return {
+        name: selectedFile,
+        ext: '',
+        dir: selectedFile.endsWith('\\') || selectedFile.endsWith('/') ? selectedFile : selectedFile + '\\',
+      }
+    })()
+    const output = `${dir}${name}_denoised${ext}`
 
     try {
       await window.videoApi.processVideo({
@@ -68,7 +84,9 @@ export function DenoiserPage() {
       setStatus('Concluído com sucesso')
       setShowPreview(true)
     } catch (err: any) {
-      setStatus('Erro: ' + (err.error || err.message || String(err)))
+      console.error('[process-video] erro:', err)
+      const errorMsg = err?.error || err?.message || String(err)
+      setStatus('Erro: ' + errorMsg)
     } finally {
       setProcessing(false)
     }
