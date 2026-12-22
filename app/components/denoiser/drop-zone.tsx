@@ -85,7 +85,7 @@ export function DropZone({ onFileSelected, onFileRemove, selectedFiles, disabled
         <Separator orientation="horizontal" className="w-full" />
         {selectedFiles.length > 0 ? (
           <div className="space-y-2">
-            <ScrollArea className="h-[175px] w-full">
+            <ScrollArea type="always" className="h-[175px] w-full">
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2">
                 {selectedFiles.map((path) => {
                   const isHovered = hoveredFile === path
