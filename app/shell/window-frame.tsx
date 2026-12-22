@@ -5,6 +5,7 @@ import { useWindowStore } from './window-store'
 import { useThemeStore } from './theme-store'
 import { useLanguageStore } from './i18n-store'
 import { ScrollArea } from '@/app/components/ui/scroll-area'
+import { cn } from '@/lib/utils'
 
 /**
  * The app shell: themed titlebar + a scrollable content region. Hydrates window state from
@@ -15,6 +16,7 @@ export function WindowFrame({ title, children }: { title?: string; children: Rea
   const setInit = useWindowStore((s) => s.setInit)
   const setFocused = useWindowStore((s) => s.setFocused)
   const setMaximized = useWindowStore((s) => s.setMaximized)
+  const isMaximized = useWindowStore((s) => s.isMaximized)
   const effectiveTheme = useThemeStore((s) => s.effectiveTheme)
   const resolvedLanguage = useLanguageStore((s) => s.resolved)
 
@@ -36,7 +38,12 @@ export function WindowFrame({ title, children }: { title?: string; children: Rea
   conveyor.window.onMaximizeChange.useEvent(setMaximized)
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden rounded-2xl bg-background text-foreground">
+    <div
+      className={cn(
+        'flex h-screen flex-col overflow-hidden bg-background text-foreground',
+        !isMaximized && 'rounded-2xl border border-border'
+      )}
+    >
       <Titlebar title={title} />
       <main className="min-h-0 flex-1 bg-background">
         <ScrollArea type="always" className="h-full w-full">
