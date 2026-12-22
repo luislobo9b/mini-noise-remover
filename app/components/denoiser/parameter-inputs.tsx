@@ -77,7 +77,7 @@ function RangeNumberInput({
         value={value}
         onChange={handleRangeChange}
         disabled={disabled}
-        className="w-48 h-2 bg-secondary rounded-lg appearance-none cursor-pointer accent-primary"
+        className="w-48 h-2 bg-input rounded-lg appearance-none cursor-pointer accent-primary"
       />
       <Input
         type="number"

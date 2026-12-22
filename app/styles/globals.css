@@ -63,7 +63,7 @@
     --destructive-foreground: #fffefc;
     --border: #e2ded8;
     --border-bright: #d3cec6;
-    --input: #e2ded8;
+    --input: #ffffff;
     --ring: #d3cec6;
     --brand: #1f83ea;
     --brand-soft: rgba(31, 131, 234, 0.13);
@@ -92,7 +92,7 @@
     --destructive-foreground: #f2f3f3;
     --border: #212527;
     --border-bright: #2e3335;
-    --input: #212527;
+    --input: #131617;
     --ring: #2e3335;
     --brand: #1f83ea;
     --brand-soft: rgba(31, 131, 234, 0.13);
