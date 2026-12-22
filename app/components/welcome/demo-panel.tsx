@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   Activity,
   Check,
@@ -21,26 +22,26 @@ const COMMANDS = ['git switch demo', 'npm install', 'npm run dev']
 
 // Blurbs stay under ~35 characters so each card holds one line at the two-column width.
 const PAGES: { icon: LucideIcon; label: string; blurb: string }[] = [
-  { icon: MessageSquare, label: 'Streaming', blurb: 'Live model replies, token by token' },
-  { icon: FolderSearch, label: 'Folder analyzer', blurb: 'Native dialog, then a streamed scan' },
-  { icon: Activity, label: 'System monitor', blurb: 'Live CPU, polled from main' },
-  { icon: StickyNote, label: 'Shared state', blurb: 'One store, mirrored across windows' },
-  { icon: ShieldCheck, label: 'Middleware', blurb: 'Guarded calls, typed errors' },
-  { icon: MousePointer2, label: 'Ghost cursors', blurb: 'Pointer presence between windows' },
+  { icon: MessageSquare, label: 'welcome.pages.streaming.label', blurb: 'welcome.pages.streaming.blurb' },
+  { icon: FolderSearch, label: 'welcome.pages.folderAnalyzer.label', blurb: 'welcome.pages.folderAnalyzer.blurb' },
+  { icon: Activity, label: 'welcome.pages.systemMonitor.label', blurb: 'welcome.pages.systemMonitor.blurb' },
+  { icon: StickyNote, label: 'welcome.pages.sharedState.label', blurb: 'welcome.pages.sharedState.blurb' },
+  { icon: ShieldCheck, label: 'welcome.pages.middleware.label', blurb: 'welcome.pages.middleware.blurb' },
+  { icon: MousePointer2, label: 'welcome.pages.ghostCursors.label', blurb: 'welcome.pages.ghostCursors.blurb' },
 ]
 
 /** What the demo branch holds, and how to get to it. Reached from the sidebar's promo card. */
 export function DemoPanel() {
+  const { t } = useTranslation()
   return (
     <div className="mx-auto max-w-3xl px-8 py-10">
       <div className="mb-7">
         <span className="inline-block rounded-full border border-brand/30 bg-brand-soft px-2.5 py-0.5 font-mono text-[11px] text-brand">
-          demo branch
+          {t('welcome.demo.demoBranch')}
         </span>
-        <h1 className="mt-3 text-2xl font-semibold tracking-tight">See the whole thing running</h1>
+        <h1 className="mt-3 text-2xl font-semibold tracking-tight">{t('welcome.demo.title')}</h1>
         <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-          The same shell you are looking at, with a page per primitive. Each one is a working feature rather than a
-          snippet.
+          {t('welcome.demo.intro')}
         </p>
       </div>
 
@@ -49,9 +50,9 @@ export function DemoPanel() {
           <Card key={page.label} className="gap-1.5 p-3.5">
             <div className="flex items-center gap-2 text-[13.5px] font-medium">
               <page.icon className="size-4 text-brand" />
-              {page.label}
+              {t(page.label)}
             </div>
-            <p className="text-[13px] leading-relaxed text-muted-foreground">{page.blurb}</p>
+            <p className="text-[13px] leading-relaxed text-muted-foreground">{t(page.blurb)}</p>
           </Card>
         ))}
       </div>
@@ -59,22 +60,20 @@ export function DemoPanel() {
       <div className="mt-7">
         <div className="flex items-center gap-2 text-[13.5px] font-medium">
           <Code2 className="size-4 text-muted-foreground" />
-          How to get there
+          {t('welcome.demo.howTo')}
         </div>
 
         <ol className="mt-2.5 space-y-1.5 text-[13px] leading-relaxed text-muted-foreground">
           <Step n={1}>
-            Close this window, then stop the dev server with <Kbd>Ctrl</Kbd> <Kbd>C</Kbd> in the terminal running it.
-            Switching branches underneath a running build leaves it half rebuilt.
+            {t('welcome.demo.step1')}
           </Step>
-          <Step n={2}>Run these three commands. The demo branch carries extra dependencies, hence the install.</Step>
+          <Step n={2}>{t('welcome.demo.step2')}</Step>
         </ol>
 
         <CommandBlock />
 
         <p className="mt-3 text-[13px] leading-relaxed text-muted-foreground">
-          Nothing is lost by looking. Everything on this branch is on that one too, and{' '}
-          <span className="font-mono text-foreground/80">git switch main</span> brings you back the same way.
+          {t('welcome.demo.back')}
         </p>
       </div>
     </div>
@@ -90,15 +89,6 @@ function Step({ n, children }: { n: number; children: ReactNode }) {
       </span>
       <span>{children}</span>
     </li>
-  )
-}
-
-/** A key cap, for the one instruction that is a keystroke rather than a command. */
-function Kbd({ children }: { children: ReactNode }) {
-  return (
-    <kbd className="rounded border border-border bg-muted px-1 py-px font-mono text-[11px] text-foreground/80">
-      {children}
-    </kbd>
   )
 }
 

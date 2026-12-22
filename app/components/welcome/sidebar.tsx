@@ -1,8 +1,10 @@
 import { cn } from '@/lib/utils'
+import { useTranslation } from 'react-i18next'
 import { STACK } from './stack'
 
 /** Stack navigation: one row per entry. */
 export function Sidebar({ active, onSelect }: { active: string; onSelect: (id: string) => void }) {
+  const { t } = useTranslation()
   return (
     <nav className="flex w-59 flex-none flex-col border-r border-border bg-card pt-5 pb-3.5">
       <div className="flex flex-col gap-px px-2">
@@ -21,7 +23,7 @@ export function Sidebar({ active, onSelect }: { active: string; onSelect: (id: s
               )}
             >
               <Icon className={cn('size-3.5 flex-none', isActive ? 'text-brand' : 'text-muted-foreground/50')} />
-              {entry.label}
+              {t(entry.label)}
             </button>
           )
         })}

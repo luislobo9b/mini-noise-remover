@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Input } from '@/app/components/ui/input'
 import { Label } from '@/app/components/ui/label'
 import { Separator } from '@/app/components/ui/separator'
@@ -127,11 +128,12 @@ interface ParameterInputsProps {
 }
 
 export function ParameterInputs({ params, onParamsChange, disabled }: ParameterInputsProps) {
+  const { t } = useTranslation()
   return (
     <div className="space-y-3">
       <RangeNumberInput
-          label="VAD Threshold (%)"
-          description="Probabilidade mínima para considerar um som como voz."
+          label={t('denoiser.params.vadThreshold.label')}
+          description={t('denoiser.params.vadThreshold.description')}
           min={0}
           max={99}
           step={1}
@@ -143,27 +145,27 @@ export function ParameterInputs({ params, onParamsChange, disabled }: ParameterI
         />
         <Separator orientation="horizontal" className="w-full" />
         <RangeNumberInput
-          label="VAD Grace Period (ms)"
-          description="Tempo adicional de áudio mantido após a voz deixar de ser detectada."
+          label={t('denoiser.params.vadGracePeriod.label')}
+          description={t('denoiser.params.vadGracePeriod.description')}
           min={0}
           max={1000}
           step={10}
           value={params.vadGracePeriod}
           defaultValue={500}
-          suffix=" ms"
+          suffix={` ${t('denoiser.params.suffix.ms')}`}
           onChange={(v) => onParamsChange({ ...params, vadGracePeriod: v })}
           disabled={disabled}
         />
         <Separator orientation="horizontal" className="w-full" />
         <RangeNumberInput
-          label="Retroactive VAD (ms)"
-          description="Quantidade de áudio anterior à detecção recuperada para preservar o início das palavras."
+          label={t('denoiser.params.retroactiveVad.label')}
+          description={t('denoiser.params.retroactiveVad.description')}
           min={0}
           max={200}
           step={10}
           value={params.retroactiveVadGracePeriod}
           defaultValue={0}
-          suffix=" ms"
+          suffix={` ${t('denoiser.params.suffix.ms')}`}
           onChange={(v) => onParamsChange({ ...params, retroactiveVadGracePeriod: v })}
           disabled={disabled}
         />

@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
 import { MENUS } from './menu'
 
 /** A lightweight File/Edit/View menu for the custom titlebar. Click to open, hover to switch. */
 export function TitlebarMenu() {
+  const { t } = useTranslation()
   const [openIndex, setOpenIndex] = useState<number | null>(null)
   const ref = useRef<HTMLDivElement>(null)
 
@@ -36,7 +38,7 @@ export function TitlebarMenu() {
                   : 'text-foreground/70 hover:bg-accent/60 hover:text-foreground'
               )}
           >
-            {menu.label}
+            {t(menu.label)}
           </button>
           {openIndex === i && (
             <div className="animate-in fade-in slide-in-from-top-1 absolute top-full left-0 z-50 mt-1 min-w-60 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-lg">
@@ -52,7 +54,7 @@ export function TitlebarMenu() {
                     }}
                     className="flex w-full items-center justify-between gap-8 cursor-pointer rounded-sm px-2.5 py-1.5 text-[13px] whitespace-nowrap transition-colors hover:bg-accent"
                   >
-                    <span>{item.label}</span>
+                    <span>{t(item.label ?? '')}</span>
                     {item.shortcut && <span className="text-xs text-muted-foreground">{item.shortcut}</span>}
                   </button>
                 )

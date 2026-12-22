@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/app/components/ui/button'
 import { Loader2 } from 'lucide-react'
 
@@ -13,6 +14,7 @@ interface ProcessSectionProps {
 }
 
 export function ProcessSection({ onProcess, onCancel, processing, progress, status, disabled }: ProcessSectionProps) {
+  const { t } = useTranslation()
   return (
     <div>
       <div className="flex gap-2">
@@ -35,7 +37,7 @@ export function ProcessSection({ onProcess, onCancel, processing, progress, stat
         </Button>
         {processing && (
           <Button variant="destructive" onClick={onCancel} className="shrink-0">
-            Cancelar
+            {t('denoiser.process.cancel')}
           </Button>
         )}
       </div>

@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/app/components/ui/dialog'
 import { Button } from '@/app/components/ui/button'
 
@@ -10,6 +11,7 @@ import { Button } from '@/app/components/ui/button'
  * e o usuário tenta fechar a janela.
  */
 export function CloseConfirmationDialog() {
+  const { t } = useTranslation()
   const [open, setOpen] = useState<boolean>(false)
 
   useEffect(() => {
@@ -30,15 +32,13 @@ export function CloseConfirmationDialog() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Processos em andamento</DialogTitle>
-          <DialogDescription>
-            Existem processos em andamento. Deseja mesmo cancelá-los e fechar o aplicativo?
-          </DialogDescription>
+          <DialogTitle>{t('dialog.close.title')}</DialogTitle>
+          <DialogDescription>{t('dialog.close.description')}</DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <Button onClick={handleStay}>Continuar no aplicativo</Button>
+          <Button onClick={handleStay}>{t('dialog.close.stay')}</Button>
           <Button variant="destructive" onClick={handleExit}>
-            Sair, cancelando o processo
+            {t('dialog.close.exit')}
           </Button>
         </DialogFooter>
       </DialogContent>

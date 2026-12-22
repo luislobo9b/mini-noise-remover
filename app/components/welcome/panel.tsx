@@ -1,11 +1,13 @@
 import type { CSSProperties } from 'react'
 import { ArrowUpRight } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { conveyor } from '@/conveyor/client'
 import { Card } from '../ui/card'
 import type { StackEntry } from './stack'
 
 /** The right-hand reading pane for one stack entry. */
 export function Panel({ entry }: { entry: StackEntry }) {
+  const { t } = useTranslation()
   const Icon = entry.icon
 
   return (
@@ -19,8 +21,8 @@ export function Panel({ entry }: { entry: StackEntry }) {
             <Icon className="size-4.5 text-[var(--tech)]" />
           </span>
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">{entry.label}</h1>
-            <p className="mt-0.5 text-sm text-muted-foreground">{entry.tagline}</p>
+            <h1 className="text-2xl font-semibold tracking-tight">{t(entry.label)}</h1>
+            <p className="mt-0.5 text-sm text-muted-foreground">{t(entry.tagline)}</p>
           </div>
         </div>
       </div>
@@ -28,7 +30,7 @@ export function Panel({ entry }: { entry: StackEntry }) {
       <div className="space-y-3.5">
         {entry.body.map((paragraph) => (
           <p key={paragraph} className="text-[14.5px] leading-relaxed text-foreground/80">
-            {paragraph}
+            {t(paragraph)}
           </p>
         ))}
       </div>
@@ -36,8 +38,8 @@ export function Panel({ entry }: { entry: StackEntry }) {
       <div className="mt-7 grid gap-2.5 sm:grid-cols-3">
         {entry.highlights.map((highlight) => (
           <Card key={highlight.title} className="gap-1.5 p-3.5">
-            <div className="text-[13.5px] font-medium">{highlight.title}</div>
-            <p className="text-[13px] leading-relaxed text-muted-foreground">{highlight.description}</p>
+            <div className="text-[13.5px] font-medium">{t(highlight.title)}</div>
+            <p className="text-[13px] leading-relaxed text-muted-foreground">{t(highlight.description)}</p>
           </Card>
         ))}
       </div>
@@ -46,7 +48,7 @@ export function Panel({ entry }: { entry: StackEntry }) {
         onClick={() => conveyor.web.openUrl(entry.docs)}
         className="mt-6 inline-flex items-center gap-1.5 cursor-pointer text-[13px] text-muted-foreground transition-colors hover:text-brand"
       >
-        Documentation
+        {t('welcome.docs')}
         <ArrowUpRight className="size-3.5" />
       </button>
     </div>

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/app/components/ui/button'
 import { Separator } from '@/app/components/ui/separator'
 import { ScrollArea } from '@/app/components/ui/scroll-area'
@@ -15,6 +16,7 @@ interface DropZoneProps {
 }
 
 export function DropZone({ onFileSelected, onFileRemove, selectedFiles, disabled }: DropZoneProps) {
+  const { t } = useTranslation()
   const [isDragActive, setIsDragActive] = useState(false)
   const [formatError, setFormatError] = useState<string | null>(null)
   const [hoveredFile, setHoveredFile] = useState<string | null>(null)
@@ -41,7 +43,7 @@ export function DropZone({ onFileSelected, onFileRemove, selectedFiles, disabled
       setFormatError(null)
       onFileSelected(valid)
     } else if (paths.length) {
-      setFormatError('Formato não suportado. Use: mp4, mp3, wav, mov, avi, mkv.')
+      setFormatError(t('denoiser.drop.unsupported'))
     }
   }
 
@@ -72,12 +74,12 @@ export function DropZone({ onFileSelected, onFileRemove, selectedFiles, disabled
       >
           {isDragActive ? (
             <>
-              <span className="text-primary font-medium mb-2 text-base">Solte os arquivos aqui</span>
-              <span className="text-base text-muted-foreground">Largue para remover ruído</span>
+              <span className="text-primary font-medium mb-2 text-base">{t('denoiser.drop.dragActive1')}</span>
+              <span className="text-base text-muted-foreground">{t('denoiser.drop.dragActive2')}</span>
             </>
           ) : (
             <>
-              <span className="text-muted-foreground text-base">Clique ou arraste um item de áudio ou vídeo</span>
+              <span className="text-muted-foreground text-base">{t('denoiser.drop.inactive')}</span>
             </>
           )}
         </div>
@@ -110,7 +112,7 @@ export function DropZone({ onFileSelected, onFileRemove, selectedFiles, disabled
                               e.stopPropagation()
                               onFileRemove(path)
                             }}
-                            aria-label={`Remover ${basename(path)}`}
+                            aria-label={t('denoiser.drop.remove', { name: basename(path) })}
                           >
                             <X className="size-3" />
                           </Button>

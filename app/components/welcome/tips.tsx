@@ -1,56 +1,25 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState } from 'react'
 import { Lightbulb } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { useWindowStore } from '@/app/shell/window-store'
-import { DEMO_ID } from './demo-panel'
 
 /** How long each tip stays up before the next one rolls in. */
 const TIP_INTERVAL_MS = 6000
 
-function Key({ children }: { children: ReactNode }) {
-  return (
-    <kbd className="rounded border border-border bg-muted px-1.5 py-px font-mono text-[11.5px] text-foreground/80">
-      {children}
-    </kbd>
-  )
-}
-
-function Code({ children }: { children: ReactNode }) {
-  return <span className="font-mono text-[12.5px] text-foreground/80">{children}</span>
-}
-
-/** Tips worth knowing on day one. Keep each to a single line at the panel's width. */
-function getTips(isMac: boolean, onSelect: (id: string) => void): ReactNode[] {
-  return [
-    <>
-      Switch to the{' '}
-      <button
-        onClick={() => onSelect(DEMO_ID)}
-        className="cursor-pointer text-brand underline-offset-2 hover:underline"
-      >
-        demo
-      </button>{' '}
-      branch to try every primitive conveyor provides.
-    </>,
-    <>
-      Press <Key>{isMac ? 'Option' : 'Alt'}</Key> to show or hide the menu bar.
-    </>,
-    <>
-      The View menu has <Code>Toggle DevTools</Code>, and zoom controls for the whole window.
-    </>,
-    <>The light and dark toggle sits at the right of the titlebar, and the choice sticks.</>,
-    <>
-      Add your own IPC in <Code>conveyor/modules</Code>, then register it in <Code>router.ts</Code>.
-    </>,
-  ]
-}
-
 /** A rolling tip line for the landing panel. Pauses while hovered, and holds still for reduced motion. */
-export function TipTicker({ onSelect }: { onSelect: (id: string) => void }) {
+export function TipTicker() {
+  const { t } = useTranslation()
   const isMac = useWindowStore((s) => s.platform === 'darwin')
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
 
-  const tips = getTips(isMac, onSelect)
+  const tips = [
+    t('tips.demoBranch'),
+    t('tips.altKey', { key: isMac ? 'Option' : 'Alt' }),
+    t('tips.devTools'),
+    t('tips.themeToggle'),
+    t('tips.ipc'),
+  ]
 
   useEffect(() => {
     if (paused) return

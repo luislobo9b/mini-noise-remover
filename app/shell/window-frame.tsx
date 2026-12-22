@@ -3,22 +3,28 @@ import { conveyor } from '@/conveyor/client'
 import { Titlebar } from './titlebar'
 import { useWindowStore } from './window-store'
 import { useThemeStore } from './theme-store'
+import { useLanguageStore } from './i18n-store'
 import { ScrollArea } from '@/app/components/ui/scroll-area'
 
 /**
  * The app shell: themed titlebar + a scrollable content region. Hydrates window state from
  * `window.init()`, keeps focus/maximize live via the window module's push events, and applies the
- * light/dark theme. Wrap the app's content in this.
+ * light/dark theme and the UI language. Wrap the app's content in this.
  */
 export function WindowFrame({ title, children }: { title?: string; children: ReactNode }) {
   const setInit = useWindowStore((s) => s.setInit)
   const setFocused = useWindowStore((s) => s.setFocused)
   const setMaximized = useWindowStore((s) => s.setMaximized)
   const effectiveTheme = useThemeStore((s) => s.effectiveTheme)
+  const resolvedLanguage = useLanguageStore((s) => s.resolved)
 
   useLayoutEffect(() => {
     document.documentElement.classList.toggle('dark', effectiveTheme === 'dark')
   }, [effectiveTheme])
+
+  useLayoutEffect(() => {
+    document.documentElement.lang = resolvedLanguage
+  }, [resolvedLanguage])
 
   useEffect(() => {
     conveyor.window

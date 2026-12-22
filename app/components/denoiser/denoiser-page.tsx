@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Alert, AlertDescription } from '@/app/components/ui/alert'
 import { DropZone } from './drop-zone'
 import { ParameterInputs } from './parameter-inputs'
@@ -16,6 +17,7 @@ interface DenoiseParams {
 }
 
 export function DenoiserPage() {
+  const { t } = useTranslation()
   const [selectedFiles, setSelectedFiles] = useState<string[]>([])
   const [params, setParams] = useState<DenoiseParams>({
     vadThreshold: 49,
@@ -26,7 +28,7 @@ export function DenoiserPage() {
   const [progress, setProgress] = useState(0)
   const progressRef = useRef({ index: 0, total: 0 })
   const cancelledRef = useRef(false)
-  const [status, setStatus] = useState('Clique para remover ruído')
+  const [status, setStatus] = useState(t('denoiser.status.select'))
   const [meltAvailable, setMeltAvailable] = useState<boolean | null>(null)
 
   const handleFileSelected = useCallback(
@@ -36,15 +38,15 @@ export function DenoiserPage() {
         setProgress(0)
         setStatus(
           next.length === 0
-            ? 'Nenhum arquivo selecionado.'
+            ? t('denoiser.status.noFiles')
             : next.length === 1
-              ? 'Arquivo selecionado. Clique para remover ruído.'
-              : `${next.length} arquivo(s) selecionado(s). Clique para remover ruído.`
+              ? t('denoiser.status.oneFile')
+              : t('denoiser.status.manyFiles', { count: next.length })
         )
         return next
       })
     },
-    []
+    [t]
   )
 
   const handleFileRemove = useCallback((path: string) => {
@@ -53,12 +55,12 @@ export function DenoiserPage() {
     setProgress(0)
     setStatus(
       next.length === 0
-        ? 'Nenhum arquivo selecionado.'
+        ? t('denoiser.status.noFiles')
         : next.length === 1
-          ? 'Arquivo selecionado. Clique para remover ruído.'
-          : `${next.length} arquivo(s) selecionado(s). Clique para remover ruído.`
+          ? t('denoiser.status.oneFile')
+          : t('denoiser.status.manyFiles', { count: next.length })
     )
-  }, [selectedFiles])
+  }, [selectedFiles, t])
 
   const handleParamsChange = useCallback((next: DenoiseParams) => {
     setParams(next)
@@ -69,25 +71,25 @@ export function DenoiserPage() {
 
     setProcessing(true)
     setProgress(0)
-    setStatus('Removendo ruído...')
+    setStatus(t('denoiser.status.processing'))
     cancelledRef.current = false
     progressRef.current.total = selectedFiles.length
     try {
       for (let i = 0; i < selectedFiles.length; i++) {
         if (cancelledRef.current) {
-          setStatus('Cancelado pelo usuário.')
+          setStatus(t('denoiser.status.cancelled'))
           return
         }
         progressRef.current.index = i
         setProgress((i / selectedFiles.length) * 100)
         const input = selectedFiles[i]
-        setStatus(`Removendo ruído ${i + 1} de ${selectedFiles.length}...`)
+        setStatus(t('denoiser.status.processingFile', { current: i + 1, total: selectedFiles.length }))
         const output = await window.videoApi.resolveOutputPath({
           input,
           vadThreshold: String(params.vadThreshold),
         })
         if (cancelledRef.current) {
-          setStatus('Cancelado pelo usuário.')
+          setStatus(t('denoiser.status.cancelled'))
           return
         }
         const result = await window.videoApi.processVideo({
@@ -100,35 +102,35 @@ export function DenoiserPage() {
           },
         })
         if (cancelledRef.current) {
-          setStatus('Cancelado pelo usuário.')
+          setStatus(t('denoiser.status.cancelled'))
           return
         }
         if (!result.success) {
-          throw new Error(result.error ?? 'Falha ao remover ruído')
+          throw new Error(result.error ?? t('denoiser.status.failed'))
         }
         setProgress(((i + 1) / selectedFiles.length) * 100)
       }
-      if (!cancelledRef.current) setStatus(`Concluído: ${selectedFiles.length} arquivo(s)`)
+      if (!cancelledRef.current) setStatus(t('denoiser.status.completed', { count: selectedFiles.length }))
     } catch (err: any) {
       if (cancelledRef.current) {
-        setStatus('Cancelado pelo usuário.')
+        setStatus(t('denoiser.status.cancelled'))
         return
       }
       console.error('[process-video] erro:', err)
       const errorMsg = err?.error || err?.message || String(err)
-      setStatus('Erro: ' + errorMsg)
+      setStatus(t('denoiser.status.error', { msg: errorMsg }))
     } finally {
       setProcessing(false)
       progressRef.current.total = 0
       cancelledRef.current = false
     }
-  }, [selectedFiles, processing, params])
+  }, [selectedFiles, processing, params, t])
 
   const handleCancel = useCallback(() => {
     cancelledRef.current = true
     if (window.videoApi?.cancelProcess) window.videoApi.cancelProcess()
-    setStatus('Cancelando...')
-  }, [])
+    setStatus(t('denoiser.status.canceling'))
+  }, [t])
 
   // Captura drag & drop de arquivos vindos do sistema (explorador de arquivos) em qualquer ponto da janela.
   // O Electron tenta navegar para o arquivo ao soltar; preventDefault impede isso e permite ler o caminho.
@@ -147,7 +149,7 @@ export function DenoiserPage() {
       if (valid.length) {
         handleFileSelected(valid)
       } else if (paths.length) {
-        setStatus('Formato não suportado. Use: mp4, mp3, wav, mov, avi, mkv.')
+        setStatus(t('denoiser.drop.unsupported'))
       }
     }
     window.addEventListener('dragover', onDragOver)
@@ -156,7 +158,7 @@ export function DenoiserPage() {
       window.removeEventListener('dragover', onDragOver)
       window.removeEventListener('drop', onDrop)
     }
-  }, [handleFileSelected])
+  }, [handleFileSelected, t])
 
   // Aviso ao fechar com processos em andamento.
   useEffect(() => {
@@ -189,14 +191,11 @@ export function DenoiserPage() {
     <div className="space-y-6 p-6">
       {meltAvailable === false && (
         <Alert variant="destructive">
-          <AlertDescription>
-            O binário <code>melt</code> (MLT) não foi encontrado no sistema. Instale o MLT e o plugin LADSPA librnnoise
-            (ID 9354877) antes de remover ruído. Consulte o checklist do PLANO_ELECTRON_MLT.md.
-          </AlertDescription>
+          <AlertDescription>{t('denoiser.meltMissing')}</AlertDescription>
         </Alert>
       )}
       <div className="flex flex-col gap-4">
-        <h1 className="text-2xl font-bold tracking-tight">Remover ruído</h1>
+        <h1 className="text-2xl font-bold tracking-tight">{t('denoiser.title')}</h1>
         <DropZone
           onFileSelected={handleFileSelected}
           onFileRemove={handleFileRemove}

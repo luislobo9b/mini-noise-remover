@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from 'react'
 import { Minus, Square, Copy, X } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { conveyor } from '@/conveyor/client'
 import { cn } from '@/lib/utils'
 import { useWindowStore } from './window-store'
@@ -12,10 +13,12 @@ import projectIcon from '@/resources/build/icon.png'
  * window.css). A conveyor consumer itself: the menu + controls call the window/web modules. macOS
  * keeps its native inset traffic lights; win32/linux render these controls.
  */
-export function Titlebar({ title = 'Mini Noise Remover'  }: { title?: string }) {
+export function Titlebar({ title = 'Mini Noise Remover' }: { title?: string }) {
+  const { t } = useTranslation()
   const platform = useWindowStore((s) => s.platform)
   const menuVisible = useWindowStore((s) => s.menuVisible)
   const isMac = platform === 'darwin'
+
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -35,7 +38,7 @@ export function Titlebar({ title = 'Mini Noise Remover'  }: { title?: string }) 
       )}
     >
       <div className="flex items-center gap-2.5 pl-3 [-webkit-app-region:no-drag]">
-        {!isMac && <img src={projectIcon} alt="Icone" className="h-[22px]" />}
+        {!isMac && <img src={projectIcon} alt={t('app.name')} className="h-[22px]" />}
         {menuVisible && <TitlebarMenu />}
       </div>
 
@@ -53,6 +56,7 @@ export function Titlebar({ title = 'Mini Noise Remover'  }: { title?: string }) 
 }
 
 function WindowControls() {
+  const { t } = useTranslation()
   const minimizable = useWindowStore((s) => s.minimizable)
   const maximizable = useWindowStore((s) => s.maximizable)
   const isMaximized = useWindowStore((s) => s.isMaximized)
@@ -60,16 +64,16 @@ function WindowControls() {
   return (
     <div className="flex">
       {minimizable && (
-        <ControlButton label="Minimize" onClick={() => conveyor.window.minimize()}>
+        <ControlButton label={t('window.minimize')} onClick={() => conveyor.window.minimize()}>
           <Minus className="size-4" />
         </ControlButton>
       )}
       {maximizable && (
-        <ControlButton label="Maximize" onClick={() => conveyor.window.maximizeToggle()}>
+        <ControlButton label={t('window.maximize')} onClick={() => conveyor.window.maximizeToggle()}>
           {isMaximized ? <Copy className="size-3.5" /> : <Square className="size-3.5" />}
         </ControlButton>
       )}
-      <ControlButton label="Close" onClick={() => conveyor.window.close()} destructive>
+      <ControlButton label={t('window.close')} onClick={() => conveyor.window.close()} destructive>
         <X className="size-4" />
       </ControlButton>
     </div>

@@ -3,12 +3,16 @@ import { AppWindow, Atom, Blocks, Braces, Cable, Package, Palette, Sparkles, Zap
 /** One entry in the welcome tour: what a piece of the stack is, and what it buys you here. */
 export interface StackEntry {
   id: string
+  /** i18n key for the entry label shown in the sidebar and panel heading. */
   label: string
   icon: LucideIcon
   /** The project's own brand colour, used to tint its chip and icon. Conveyor borrows the app's. */
   color: string
+  /** i18n key for the entry tagline. */
   tagline: string
+  /** i18n keys for the body paragraphs. */
   body: string[]
+  /** i18n keys for the highlight cards. */
   highlights: { title: string; description: string }[]
   docs: string
   /** Renders through the landing hero instead of the standard panel. Exactly one entry sets it. */
@@ -21,10 +25,10 @@ export const STACK: StackEntry[] = [
   {
     id: 'overview',
     color: '#1f83ea',
-    label: 'Overview',
+    label: 'welcome.stack.overview.label',
     icon: Sparkles,
     hero: true,
-    tagline: 'A starting point, not a framework',
+    tagline: 'welcome.stack.overview.tagline',
     body: [],
     highlights: [],
     docs: 'https://github.com/guasam/mini-noise-remover',
@@ -32,149 +36,141 @@ export const STACK: StackEntry[] = [
   {
     id: 'electron',
     color: '#47848f',
-    label: 'Electron',
+    label: 'welcome.stack.electron.label',
     icon: AppWindow,
-    tagline: 'Chromium and Node.js in a single runtime',
+    tagline: 'welcome.stack.electron.tagline',
     body: [
-      'Electron pairs a Chromium renderer with a Node.js main process, so the interface is ordinary web code while the parts that need the machine keep full system access.',
-      'The split matters: the renderer here runs sandboxed, and anything touching the filesystem, the native menu, or the window itself crosses a deliberate boundary to reach the main process.',
+      'welcome.stack.electron.body.0',
+      'welcome.stack.electron.body.1',
     ],
     highlights: [
-      { title: 'Web technologies', description: 'Build the interface with the DOM, CSS, and the tools you know' },
-      { title: 'One codebase', description: 'The same source ships to macOS, Windows, and Linux' },
-      { title: 'Real system access', description: 'Files, menus, notifications, and windows, from the main process' },
+      { title: 'welcome.stack.electron.highlights.webTechnologies.title', description: 'welcome.stack.electron.highlights.webTechnologies.description' },
+      { title: 'welcome.stack.electron.highlights.oneCodebase.title', description: 'welcome.stack.electron.highlights.oneCodebase.description' },
+      { title: 'welcome.stack.electron.highlights.realSystemAccess.title', description: 'welcome.stack.electron.highlights.realSystemAccess.description' },
     ],
     docs: 'https://www.electronjs.org/docs/latest',
   },
   {
     id: 'react',
     color: '#61dafb',
-    label: 'React',
+    label: 'welcome.stack.react.label',
     icon: Atom,
-    tagline: 'Interfaces composed from small pieces',
+    tagline: 'welcome.stack.react.tagline',
     body: [
-      'React describes the interface as a function of state. You write what each state should look like, and the library works out what to change on screen.',
-      'Components keep related markup, behaviour, and styling together, which is what makes a screen like this one liftable in a single folder.',
+      'welcome.stack.react.body.0',
+      'welcome.stack.react.body.1',
     ],
     highlights: [
-      { title: 'Component model', description: 'Encapsulated pieces that own their state and compose freely' },
-      { title: 'Declarative', description: 'Describe the result you want; React reconciles the difference' },
-      { title: 'Deep ecosystem', description: 'Routing, data fetching, and animation are a package away' },
+      { title: 'welcome.stack.react.highlights.componentModel.title', description: 'welcome.stack.react.highlights.componentModel.description' },
+      { title: 'welcome.stack.react.highlights.declarative.title', description: 'welcome.stack.react.highlights.declarative.description' },
+      { title: 'welcome.stack.react.highlights.deepEcosystem.title', description: 'welcome.stack.react.highlights.deepEcosystem.description' },
     ],
     docs: 'https://react.dev',
   },
   {
     id: 'typescript',
     color: '#3178c6',
-    label: 'TypeScript',
+    label: 'welcome.stack.typescript.label',
     icon: Braces,
-    tagline: 'Mistakes surface before the app runs',
+    tagline: 'welcome.stack.typescript.tagline',
     body: [
-      'Types are what let a desktop app of any size stay approachable. Renaming a handler or changing a payload turns into a list of compiler errors rather than a runtime surprise.',
-      'It pays off most at the process boundary, where a typo in a channel name would otherwise fail silently at runtime with nothing to catch it.',
+      'welcome.stack.typescript.body.0',
+      'welcome.stack.typescript.body.1',
     ],
     highlights: [
-      { title: 'Caught at build', description: 'npm run typecheck fails before a broken build ships' },
-      { title: 'Editor knows the shape', description: 'Completion and rename work across process boundaries' },
-      { title: 'Inference first', description: 'Most types are derived, not written by hand' },
+      { title: 'welcome.stack.typescript.highlights.caughtAtBuild.title', description: 'welcome.stack.typescript.highlights.caughtAtBuild.description' },
+      { title: 'welcome.stack.typescript.highlights.editorKnows.title', description: 'welcome.stack.typescript.highlights.editorKnows.description' },
+      { title: 'welcome.stack.typescript.highlights.inferenceFirst.title', description: 'welcome.stack.typescript.highlights.inferenceFirst.description' },
     ],
     docs: 'https://www.typescriptlang.org/docs/',
   },
   {
     id: 'vite',
     color: '#646cff',
-    label: 'Vite',
+    label: 'welcome.stack.vite.label',
     icon: Zap,
-    tagline: 'Instant reloads, in both processes',
+    tagline: 'welcome.stack.vite.tagline',
     body: [
-      'electron-vite extends Vite across the whole app: main, preload, and renderer each get their own build, configured in one file.',
-      'In development the renderer hot-reloads in place, and editing main-process code restarts it automatically. In production everything is bundled and tree-shaken.',
+      'welcome.stack.vite.body.0',
+      'welcome.stack.vite.body.1',
     ],
     highlights: [
-      { title: 'Hot module replacement', description: 'Interface edits appear without losing the current state' },
-      { title: 'Three targets, one config', description: 'Main, preload, and renderer built from a single file' },
-      { title: 'Optimised output', description: 'Assets and native dependencies handled for packaging' },
+      { title: 'welcome.stack.vite.highlights.hmr.title', description: 'welcome.stack.vite.highlights.hmr.description' },
+      { title: 'welcome.stack.vite.highlights.threeTargets.title', description: 'welcome.stack.vite.highlights.threeTargets.description' },
+      { title: 'welcome.stack.vite.highlights.optimisedOutput.title', description: 'welcome.stack.vite.highlights.optimisedOutput.description' },
     ],
     docs: 'https://electron-vite.org',
   },
   {
     id: 'conveyor',
     color: '#1f83ea',
-    label: 'Conveyor',
+    label: 'welcome.stack.conveyor.label',
     icon: Cable,
-    tagline: 'Typed IPC and live state across every window',
+    tagline: 'welcome.stack.conveyor.tagline',
     body: [
-      'Define a feature once in the main process and the renderer infers its entire client from that one type. No hand-written client, no channel strings, no query keys. Adding a call is a single edit, and a typo is a compile error rather than a runtime surprise.',
-      'Five primitives cover the surface: queries read, commands write, streams push chunks as they are produced, events push from main, and stores keep state live in every window at once. Anything arriving from the renderer is validated first, because a member that takes input has to declare its schema.',
+      'welcome.stack.conveyor.body.0',
+      'welcome.stack.conveyor.body.1',
     ],
     highlights: [
-      { title: 'Inferred, not written', description: 'The renderer imports one router type and gets the whole client' },
-      { title: 'Hooks, auto-keyed', description: 'useQuery, useMutation, useStream and useEvent, keyed by call path' },
-      { title: 'State across windows', description: 'Main owns it, every window mirrors it live, and it can persist' },
-      {
-        title: 'Guards that narrow',
-        description: 'Middleware on reusable bases, narrowing context for everything below',
-      },
-      { title: 'Typed failures', description: 'Errors cross with a stable code, so you branch on code not strings' },
-      {
-        title: 'Testable without Electron',
-        description: 'createCaller runs procedures in process, middleware included',
-      },
+      { title: 'welcome.stack.conveyor.highlights.inferred.title', description: 'welcome.stack.conveyor.highlights.inferred.description' },
+      { title: 'welcome.stack.conveyor.highlights.hooks.title', description: 'welcome.stack.conveyor.highlights.hooks.description' },
+      { title: 'welcome.stack.conveyor.highlights.stateAcrossWindows.title', description: 'welcome.stack.conveyor.highlights.stateAcrossWindows.description' },
+      { title: 'welcome.stack.conveyor.highlights.guards.title', description: 'welcome.stack.conveyor.highlights.guards.description' },
+      { title: 'welcome.stack.conveyor.highlights.typedFailures.title', description: 'welcome.stack.conveyor.highlights.typedFailures.description' },
+      { title: 'welcome.stack.conveyor.highlights.testable.title', description: 'welcome.stack.conveyor.highlights.testable.description' },
     ],
     docs: 'https://github.com/guasam/mini-noise-remover',
   },
   {
     id: 'tailwind',
     color: '#38bdf8',
-    label: 'Tailwind',
+    label: 'welcome.stack.tailwind.label',
     icon: Palette,
-    tagline: 'Styling that stays next to the markup',
+    tagline: 'welcome.stack.tailwind.tagline',
     body: [
-      'Utility classes keep a component readable in one place: you see the structure and its styling together, without tracing a class name to a stylesheet somewhere else.',
-      'The palette here is a set of CSS custom properties, so light and dark themes are the same markup reading different token values.',
+      'welcome.stack.tailwind.body.0',
+      'welcome.stack.tailwind.body.1',
     ],
     highlights: [
-      { title: 'Design tokens', description: 'Colors defined once and themed through custom properties' },
-      { title: 'No dead CSS', description: 'Only the classes actually used reach the bundle' },
-      { title: 'Consistent by default', description: 'Shared spacing and type scales across every screen' },
+      { title: 'welcome.stack.tailwind.highlights.designTokens.title', description: 'welcome.stack.tailwind.highlights.designTokens.description' },
+      { title: 'welcome.stack.tailwind.highlights.noDeadCss.title', description: 'welcome.stack.tailwind.highlights.noDeadCss.description' },
+      { title: 'welcome.stack.tailwind.highlights.consistent.title', description: 'welcome.stack.tailwind.highlights.consistent.description' },
     ],
     docs: 'https://tailwindcss.com/docs',
   },
   {
     id: 'shadcn',
-    // shadcn brands in plain black and white; this mid grey is the one that reads in both themes.
     color: '#8b8b93',
-    label: 'shadcn/ui',
+    label: 'welcome.stack.shadcn.label',
     hideChip: true,
     icon: Blocks,
-    tagline: 'Components you own, not ones you import',
+    tagline: 'welcome.stack.shadcn.tagline',
     body: [
-      'The components under app/components/ui are copied into the project rather than installed from a package. There is no wrapper to fight and no upstream release to wait on: if a button needs a different focus ring, you edit the button.',
-      'They are built on Radix primitives, so keyboard handling, focus management, and screen-reader semantics are already correct in the parts that are easy to get wrong.',
+      'welcome.stack.shadcn.body.0',
+      'welcome.stack.shadcn.body.1',
     ],
     highlights: [
-      { title: 'Yours to edit', description: 'Source lives in the repo, so changes are ordinary edits' },
-      { title: 'Accessible underneath', description: 'Radix handles focus, keyboard, and ARIA semantics' },
-      { title: 'Add only what you need', description: 'Pull in further components one at a time with the CLI' },
+      { title: 'welcome.stack.shadcn.highlights.yours.title', description: 'welcome.stack.shadcn.highlights.yours.description' },
+      { title: 'welcome.stack.shadcn.highlights.accessible.title', description: 'welcome.stack.shadcn.highlights.accessible.description' },
+      { title: 'welcome.stack.shadcn.highlights.addOnly.title', description: 'welcome.stack.shadcn.highlights.addOnly.description' },
     ],
     docs: 'https://ui.shadcn.com/docs',
   },
   {
     id: 'builder',
-    // No strong brand colour of its own; this green reads as "shipped" against both themes.
     color: '#4f9d69',
-    label: 'electron-builder',
+    label: 'welcome.stack.builder.label',
     hideChip: true,
     icon: Package,
-    tagline: 'From source to installers people can run',
+    tagline: 'welcome.stack.builder.tagline',
     body: [
-      'Building the app is only half of shipping it. electron-builder turns the bundled output into real installers: a .dmg for macOS, an NSIS installer for Windows, and AppImage or .deb for Linux.',
-      'The configuration lives in electron-builder.yml and is already filled in, so the first release is a command rather than a research project.',
+      'welcome.stack.builder.body.0',
+      'welcome.stack.builder.body.1',
     ],
     highlights: [
-      { title: 'Three platforms', description: 'Separate scripts for macOS, Windows, and Linux targets' },
-      { title: 'Configured already', description: 'electron-builder.yml ships with sane defaults to adjust' },
-      { title: 'Unpacked builds too', description: 'build:unpack produces a runnable directory for quick checks' },
+      { title: 'welcome.stack.builder.highlights.threePlatforms.title', description: 'welcome.stack.builder.highlights.threePlatforms.description' },
+      { title: 'welcome.stack.builder.highlights.configured.title', description: 'welcome.stack.builder.highlights.configured.description' },
+      { title: 'welcome.stack.builder.highlights.unpacked.title', description: 'welcome.stack.builder.highlights.unpacked.description' },
     ],
     docs: 'https://www.electron.build',
   },
