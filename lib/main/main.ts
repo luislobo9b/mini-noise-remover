@@ -13,32 +13,47 @@ interface DenoiseParams {
 }
 
 // Caminhos onde o melt pode estar.
-// Em desenvolvimento (npm run dev), process.resourcesPath não existe; usamos a raiz do projeto.
-// Em produção (app empacotado), usamos process.resourcesPath (donde electron-builder coloca extraResources).
-function getAppRoot(): string {
-  if (process.resourcesPath) {
-    return process.resourcesPath
+// Em desenvolvimento (npm run dev), app.getAppPath() aponta para a raiz do projeto e os binários estão em resources/mlt/.
+// Em produção (app empacotado), process.resourcesPath aponta para resources/ (onde electron-builder coloca extraResources),
+// então os binários estão diretamente em mlt/ dentro de resourcesPath.
+function meltPaths(): string[] {
+  const devRoot = app.getAppPath()
+  const prodRoot = process.resourcesPath
+  const candidates: string[] = []
+  if (devRoot) {
+    candidates.push(join(devRoot, 'resources', 'mlt', 'bin', 'melt.exe'))
+    candidates.push(join(devRoot, 'resources', 'mlt', 'bin', 'melt'))
   }
-  // Em dev, subimos de lib/main/ até a raiz do projeto
-  return join(__dirname, '..', '..')
+  if (prodRoot) {
+    candidates.push(join(prodRoot, 'mlt', 'bin', 'melt.exe'))
+    candidates.push(join(prodRoot, 'mlt', 'bin', 'melt'))
+  }
+  candidates.push('melt')
+  if (process.platform === 'win32') {
+    candidates.push('C:\\Program Files\\mlt\\bin\\melt.exe')
+    candidates.push('C:\\Program Files (x86)\\mlt\\bin\\melt.exe')
+  } else {
+    candidates.push('/usr/bin/melt')
+    candidates.push('/usr/local/bin/melt')
+  }
+  return candidates
 }
 
-function appResourcePath(...p: string[]): string {
-  return join(getAppRoot(), ...p)
+function ladspaPaths(): string[] {
+  const devRoot = app.getAppPath()
+  const prodRoot = process.resourcesPath
+  const candidates: string[] = []
+  if (devRoot) {
+    candidates.push(join(devRoot, 'resources', 'mlt', 'lib', 'ladspa'))
+  }
+  if (prodRoot) {
+    candidates.push(join(prodRoot, 'mlt', 'lib', 'ladspa'))
+  }
+  return candidates
 }
-
-// Caminhos onde o melt pode estar: primeiro dentro dos recursos do app (empacotado ou dev),
-// depois no PATH do sistema, depois caminhos comuns de instalação no Windows.
-const COMMON_MELT_PATHS = [
-  appResourcePath('resources', 'mlt', 'bin', 'melt.exe'),
-  appResourcePath('resources', 'mlt', 'bin', 'melt'),
-  'melt',
-  process.platform === 'win32' ? 'C:\\Program Files\\mlt\\bin\\melt.exe' : '/usr/bin/melt',
-  process.platform === 'win32' ? 'C:\\Program Files (x86)\\mlt\\bin\\melt.exe' : '/usr/local/bin/melt',
-]
 
 function findMelt(): string {
-  for (const candidate of COMMON_MELT_PATHS) {
+  for (const candidate of meltPaths()) {
     if (existsSync(candidate)) {
       return candidate
     }
@@ -47,7 +62,12 @@ function findMelt(): string {
 }
 
 function ladspaPath(): string {
-  return appResourcePath('resources', 'mlt', 'lib', 'ladspa')
+  for (const candidate of ladspaPaths()) {
+    if (existsSync(candidate)) {
+      return candidate
+    }
+  }
+  return ladspaPaths()[0] ?? ''
 }
 
 function serializeError(err: unknown): string {
@@ -84,7 +104,7 @@ ipcMain.handle(
         env: {
           ...process.env,
           LADSPA_PATH: ladspaPath(),
-          MLT_PREFIX: appResourcePath('mlt'),
+          MLT_PREFIX: meltPaths()[0] ?? '',
         },
       })
       let errOutput = ''
