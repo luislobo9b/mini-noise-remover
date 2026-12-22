@@ -144,4 +144,14 @@
   .theme-switching *::after {
     transition: none !important;
   }
+
+  /* Scrollbars das áreas de lista — sempre reservam espaço e thumb visível. */
+  [data-slot="scroll-area"] {
+    scrollbar-gutter: stable;
+  }
+  [data-slot="scroll-area-thumb"] {
+    background-color: var(--muted);
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
 }
