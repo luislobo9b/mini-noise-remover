@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer } from 'electron'
+import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 import { exposeConveyor } from 'electron-conveyor/preload'
 
 // Expose the minimal conveyor bridge (invoke + subscribe) to the renderer.
@@ -14,4 +14,10 @@ contextBridge.exposeInMainWorld('videoApi', {
   }) => ipcRenderer.invoke('process-video', payload),
   openFileDialog: () => ipcRenderer.invoke('open-file-dialog'),
   checkMelt: () => ipcRenderer.invoke('check-melt'),
+  onProcessProgress: (callback: (percent: number) => void) => {
+    const listener = (_event: IpcRendererEvent, percent: number) => callback(percent)
+    ipcRenderer.on('process-progress', listener)
+    return () => ipcRenderer.removeListener('process-progress', listener)
+  },
+  saveResult: (outputPath: string) => ipcRenderer.invoke('save-result', { outputPath }),
 })

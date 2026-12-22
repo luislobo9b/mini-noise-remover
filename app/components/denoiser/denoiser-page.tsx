@@ -25,22 +25,34 @@ export function DenoiserPage() {
   const [progress, setProgress] = useState(0)
   const [status, setStatus] = useState('Pronto para processar')
   const [outputPath, setOutputPath] = useState<string | null>(null)
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null)
+  const [downloadState, setDownloadState] = useState<'idle' | 'saving' | 'success' | 'error'>('idle')
+  const [downloadMessage, setDownloadMessage] = useState<string | null>(null)
   const [showPreview, setShowPreview] = useState(false)
   const [meltAvailable, setMeltAvailable] = useState<boolean | null>(null)
 
-  const handleFileSelected = useCallback((path: string) => {
-    setSelectedFile(path)
+  const resetResult = useCallback(() => {
     setOutputPath(null)
+    setPreviewUrl(null)
+    setDownloadState('idle')
+    setDownloadMessage(null)
     setShowPreview(false)
-    setStatus('Arquivo selecionado. Pronto para processar.')
   }, [])
+
+  const handleFileSelected = useCallback(
+    (path: string) => {
+      setSelectedFile(path)
+      resetResult()
+      setStatus('Arquivo selecionado. Pronto para processar.')
+    },
+    [resetResult]
+  )
 
   const handleFileRemove = useCallback(() => {
     setSelectedFile(null)
-    setOutputPath(null)
-    setShowPreview(false)
+    resetResult()
     setStatus('Nenhum arquivo selecionado.')
-  }, [])
+  }, [resetResult])
 
   const handleParamsChange = useCallback((next: DenoiseParams) => {
     setParams(next)
@@ -51,6 +63,8 @@ export function DenoiserPage() {
 
     setProcessing(true)
     setProgress(0)
+    setDownloadState('idle')
+    setDownloadMessage(null)
     setStatus('Processando...')
 
     const { name, ext, dir } = (() => {
@@ -73,7 +87,7 @@ export function DenoiserPage() {
     const output = `${dir}${name}_denoised${ext}`
 
     try {
-      await window.videoApi.processVideo({
+      const result = await window.videoApi.processVideo({
         input: selectedFile,
         output,
         params: {
@@ -82,7 +96,11 @@ export function DenoiserPage() {
           retroactiveVadGracePeriod: String(params.retroactiveVadGracePeriod),
         },
       })
-      setOutputPath(output)
+      if (!result.success) {
+        throw new Error(result.error ?? 'Falha no processamento')
+      }
+      setOutputPath(result.output ?? output)
+      setPreviewUrl(result.previewUrl ?? null)
       setProgress(100)
       setStatus('Concluído com sucesso')
       setShowPreview(true)
@@ -95,9 +113,35 @@ export function DenoiserPage() {
     }
   }, [selectedFile, processing, params])
 
-  const handleDownload = useCallback(() => {
-    if (!outputPath) return
-  }, [outputPath])
+  const handleDownload = useCallback(async () => {
+    if (!outputPath || downloadState === 'saving') return
+    setDownloadState('saving')
+    setDownloadMessage(null)
+    try {
+      if (!window.videoApi?.saveResult) {
+        setDownloadState('error')
+        setDownloadMessage('Download não disponível.')
+        return
+      }
+      const result = await window.videoApi.saveResult(outputPath)
+      if (result.canceled) {
+        setDownloadState('idle')
+        return
+      }
+      if (result.success) {
+        setDownloadState('success')
+        setDownloadMessage(`Resultado salvo em: ${result.path}`)
+        setStatus('Resultado salvo com sucesso')
+      } else {
+        setDownloadState('error')
+        setDownloadMessage(`Erro ao salvar: ${result.error ?? 'falha desconhecida'}`)
+        setStatus('Erro ao salvar resultado')
+      }
+    } catch (err) {
+      setDownloadState('error')
+      setDownloadMessage(`Erro ao salvar: ${err instanceof Error ? err.message : String(err)}`)
+    }
+  }, [outputPath, downloadState])
 
   // Captura drag & drop de arquivos vindos do sistema (explorador de arquivos) em qualquer ponto da janela.
   // O Electron tenta navegar para o arquivo ao soltar; preventDefault impede isso e permite ler o caminho.
@@ -130,6 +174,12 @@ export function DenoiserPage() {
     window.videoApi.checkMelt().then((r) => setMeltAvailable(r.available))
   }, [])
 
+  // Recebe o progresso emitido pelo melt durante o processamento.
+  useEffect(() => {
+    if (!window.videoApi?.onProcessProgress) return
+    return window.videoApi.onProcessProgress((percent) => setProgress(percent))
+  }, [])
+
   const disabled = !selectedFile || !meltAvailable
 
   return (
@@ -160,7 +210,14 @@ export function DenoiserPage() {
           disabled={disabled}
         />
         <Separator orientation="horizontal" className="w-full" />
-        <ResultSection onDownload={handleDownload} outputPath={outputPath} showPreview={showPreview} />
+        <ResultSection
+          onDownload={handleDownload}
+          outputPath={outputPath}
+          previewUrl={previewUrl}
+          showPreview={showPreview}
+          downloadState={downloadState}
+          downloadMessage={downloadMessage}
+        />
       </div>
     </div>
   )

@@ -3,10 +3,11 @@ import { electronApp, optimizer } from '@electron-toolkit/utils'
 import { openAppWindow } from './app'
 import { registerResourcesProtocol } from './protocols'
 import { spawn } from 'child_process'
-import { join } from 'path'
+import { join, resolve as pathResolve } from 'path'
 import { copyFileSync, existsSync, unlinkSync, rmSync, mkdtempSync } from 'fs'
 import { tmpdir } from 'os'
 import { randomUUID } from 'crypto'
+import { registerMediaProtocol, registerMediaFile } from './protocols'
 
 interface DenoiseParams {
   vadThreshold: string
@@ -96,109 +97,167 @@ function isNonAscii(s: string): boolean {
   return false
 }
 
-function makeTempPath(suffix: string): string {
-  const dir = mkdtempSync(join(tmpdir(), 'denoiser-'))
-  return join(dir, `${randomUUID()}${suffix}`)
+function fileExt(filePath: string): string {
+  const lastDot = filePath.lastIndexOf('.')
+  const lastSep = Math.max(filePath.lastIndexOf('/'), filePath.lastIndexOf('\\'))
+  return lastDot > lastSep ? filePath.slice(lastDot) : ''
 }
+
+const processedOutputs = new Set<string>()
 
 ipcMain.handle(
   'process-video',
-  async (_, { input, output, params }: { input: string; output: string; params: DenoiseParams }) => {
+  async (event, { input, output, params }: { input: string; output: string; params: DenoiseParams }) => {
     const meltBin = findMelt()
     console.log(`[process-video] input=${input} output=${output} params=${JSON.stringify(params)}`)
-    return new Promise<{ success: boolean; output?: string; error?: string }>((resolve, reject) => {
-      const tempDir = mkdtempSync(join(tmpdir(), 'denoiser-'))
-      let tempInput = input
-      let tempOutput = output
-      const cleanup = () => {
-        try {
-          unlinkSync(tempInput)
-        } catch {
-          /* ignorar falha de limpeza */
-        }
-        try {
-          unlinkSync(tempOutput)
-        } catch {
-          /* ignorar falha de limpeza */
-        }
-        try {
-          rmSync(tempDir, { recursive: true, force: true })
-        } catch {
-          /* ignorar falha de limpeza */
-        }
-      }
+    return new Promise<{ success: boolean; output?: string; previewUrl?: string; error?: string }>(
+      (resolve, reject) => {
+        const tempDir = mkdtempSync(join(tmpdir(), 'denoiser-'))
+        const useTemp = isNonAscii(input) || isNonAscii(output)
+        const tempInput = useTemp ? join(tempDir, `${randomUUID()}${fileExt(input)}`) : input
+        const tempOutput = useTemp ? join(tempDir, `${randomUUID()}${fileExt(output)}`) : output
 
-      // Se o caminho tiver caracteres não-ASCII (acentos), cria cópias temporárias sem acento
-      // para evitar problemas de encoding no Windows com spawn()
-      if (isNonAscii(input) || isNonAscii(output)) {
-        const inputExt = input.slice(input.lastIndexOf('.'))
-        const outputExt = output.slice(output.lastIndexOf('.'))
-        tempInput = makeTempPath(inputExt)
-        tempOutput = makeTempPath(outputExt)
-        try {
-          copyFileSync(input, tempInput)
-        } catch (err) {
-          cleanup()
-          const msg = `Não foi possível ler o arquivo de entrada: ${serializeError(err)}`
-          console.error('[process-video] copy input error:', msg)
-          reject({ success: false, error: msg })
-          return
+        const sendProgress = (percent: number) => {
+          if (!event.sender.isDestroyed()) {
+            event.sender.send('process-progress', Math.max(0, Math.min(100, Math.round(percent))))
+          }
         }
-      }
 
-      const baseArgs = [
-        '-filter',
-        'ladspa.9354877',
-        `2=${params.vadThreshold}`,
-        `3=${params.vadGracePeriod}`,
-        `4=${params.retroactiveVadGracePeriod}`,
-        '-consumer',
-        'avformat:' + tempOutput,
-        tempInput,
-      ]
-
-      const proc = spawn(meltBin, baseArgs, {
-        env: {
-          ...process.env,
-          LADSPA_PATH: ladspaPath(),
-          MLT_PREFIX: mltRoot(),
-        },
-      })
-      let errOutput = ''
-      proc.stderr.on('data', (d) => {
-        errOutput += d.toString()
-      })
-      proc.on('error', (err) => {
-        cleanup()
-        const msg = `Não foi possível executar o melt. Detalhe: ${serializeError(err)}`
-        console.error('[process-video] spawn error:', msg)
-        reject({ success: false, error: msg })
-      })
-      proc.on('close', (code) => {
-        if (code === 0) {
-          try {
-            if (tempOutput !== output) {
-              copyFileSync(tempOutput, output)
+        const cleanup = () => {
+          if (tempInput !== input) {
+            try {
+              unlinkSync(tempInput)
+            } catch {
+              /* ignorar falha de limpeza */
             }
-            cleanup()
-            console.log('[process-video] concluído com sucesso')
-            resolve({ success: true, output })
+          }
+          if (tempOutput !== output) {
+            try {
+              unlinkSync(tempOutput)
+            } catch {
+              /* ignorar falha de limpeza */
+            }
+          }
+          try {
+            rmSync(tempDir, { recursive: true, force: true })
+          } catch {
+            /* ignorar falha de limpeza */
+          }
+        }
+
+        // Se o caminho tiver caracteres não-ASCII (acentos), cria cópias temporárias sem acento
+        // para evitar problemas de encoding no Windows com spawn()
+        if (useTemp && tempInput !== input) {
+          try {
+            copyFileSync(input, tempInput)
           } catch (err) {
             cleanup()
-            const msg = `Não foi possível salvar o resultado: ${serializeError(err)}`
-            console.error('[process-video] copy output error:', msg)
+            const msg = `Não foi possível ler o arquivo de entrada: ${serializeError(err)}`
+            console.error('[process-video] copy input error:', msg)
+            reject({ success: false, error: msg })
+            return
+          }
+        }
+
+        const baseArgs = [
+          '-progress2',
+          '-filter',
+          'ladspa.9354877',
+          `2=${params.vadThreshold}`,
+          `3=${params.vadGracePeriod}`,
+          `4=${params.retroactiveVadGracePeriod}`,
+          '-consumer',
+          'avformat:' + tempOutput,
+          tempInput,
+        ]
+
+        const proc = spawn(meltBin, baseArgs, {
+          env: {
+            ...process.env,
+            LADSPA_PATH: ladspaPath(),
+            MLT_PREFIX: mltRoot(),
+          },
+        })
+        let errOutput = ''
+        let stderrBuffer = ''
+        const parseProgress = (text: string) => {
+          const lines = text.split('\n')
+          for (const line of lines) {
+            const match = /Current Frame:\s+(\d+),\s*percentage:\s*(\d+)/.exec(line)
+            if (match) sendProgress(Number(match[2]))
+          }
+        }
+        proc.stderr.on('data', (d) => {
+          const text = d.toString()
+          errOutput += text
+          stderrBuffer += text
+          const lines = stderrBuffer.split('\n')
+          stderrBuffer = lines.pop() ?? ''
+          parseProgress(lines.join('\n'))
+        })
+        proc.on('error', (err) => {
+          cleanup()
+          const msg = `Não foi possível executar o melt. Detalhe: ${serializeError(err)}`
+          console.error('[process-video] spawn error:', msg)
+          reject({ success: false, error: msg })
+        })
+        proc.on('close', (code) => {
+          parseProgress(stderrBuffer)
+          if (code === 0) {
+            try {
+              if (tempOutput !== output) {
+                copyFileSync(tempOutput, output)
+              }
+              processedOutputs.add(pathResolve(output))
+              const token = randomUUID()
+              registerMediaFile(token, output)
+              cleanup()
+              console.log('[process-video] concluído com sucesso')
+              resolve({ success: true, output, previewUrl: `denoiser-media://${token}` })
+            } catch (err) {
+              cleanup()
+              const msg = `Não foi possível salvar o resultado: ${serializeError(err)}`
+              console.error('[process-video] copy output error:', msg)
+              reject({ success: false, error: msg })
+            }
+          } else {
+            cleanup()
+            const msg = errOutput || `exit code ${code}`
+            console.error('[process-video] melt falhou:', msg)
             reject({ success: false, error: msg })
           }
-        } else {
-          cleanup()
-          const msg = errOutput || `exit code ${code}`
-          console.error('[process-video] melt falhou:', msg)
-          reject({ success: false, error: msg })
-        }
-      })
-    })
+        })
+      }
+    )
   }
 )
+
+ipcMain.handle('save-result', async (_event, { outputPath }: { outputPath: string }) => {
+  try {
+    if (!processedOutputs.has(pathResolve(outputPath))) {
+      return { success: false, error: 'Arquivo não reconhecido.' }
+    }
+
+    const result = await dialog.showSaveDialog({
+      defaultPath: outputPath,
+      filters: [{ name: 'Áudio/Vídeo', extensions: ['mp4', 'mp3', 'wav', 'mov', 'avi', 'mkv'] }],
+      properties: ['showOverwriteConfirmation'],
+    })
+
+    if (result.canceled || !result.filePath) {
+      return { canceled: true }
+    }
+
+    if (pathResolve(result.filePath) === pathResolve(outputPath)) {
+      return { success: true, path: result.filePath }
+    }
+
+    copyFileSync(outputPath, result.filePath)
+    return { success: true, path: result.filePath }
+  } catch (err) {
+    return { success: false, error: serializeError(err) }
+  }
+})
 
 ipcMain.handle('open-file-dialog', async () => {
   const result = await dialog.showOpenDialog({
@@ -229,9 +288,10 @@ app.whenReady().then(() => {
   // Set app user model id for windows
   electronApp.setAppUserModelId('com.electron')
 
-  // Register the custom resources protocol once. The IPC surface (modules, stores, context) is
+  // Register the custom resources and media protocols once. The IPC surface (modules, stores, context) is
   // registered by the `@/conveyor/router` import side-effect via ./app.
   registerResourcesProtocol()
+  registerMediaProtocol()
 
   // Open the main window.
   openAppWindow()
