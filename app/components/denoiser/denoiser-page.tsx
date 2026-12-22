@@ -26,7 +26,7 @@ export function DenoiserPage() {
   const [progress, setProgress] = useState(0)
   const progressRef = useRef({ index: 0, total: 0 })
   const cancelledRef = useRef(false)
-  const [status, setStatus] = useState('Pronto para processar')
+  const [status, setStatus] = useState('Clique para remover ruído')
   const [meltAvailable, setMeltAvailable] = useState<boolean | null>(null)
 
   const handleFileSelected = useCallback(
@@ -38,8 +38,8 @@ export function DenoiserPage() {
           next.length === 0
             ? 'Nenhum arquivo selecionado.'
             : next.length === 1
-              ? 'Arquivo selecionado. Pronto para processar.'
-              : `${next.length} arquivo(s) selecionado(s). Pronto para processar.`
+              ? 'Arquivo selecionado. Clique para remover ruído.'
+              : `${next.length} arquivo(s) selecionado(s). Clique para remover ruído.`
         )
         return next
       })
@@ -55,8 +55,8 @@ export function DenoiserPage() {
       next.length === 0
         ? 'Nenhum arquivo selecionado.'
         : next.length === 1
-          ? 'Arquivo selecionado. Pronto para processar.'
-          : `${next.length} arquivo(s) selecionado(s). Pronto para processar.`
+          ? 'Arquivo selecionado. Clique para remover ruído.'
+          : `${next.length} arquivo(s) selecionado(s). Clique para remover ruído.`
     )
   }, [selectedFiles])
 
@@ -69,7 +69,7 @@ export function DenoiserPage() {
 
     setProcessing(true)
     setProgress(0)
-    setStatus('Processando...')
+    setStatus('Removendo ruído...')
     cancelledRef.current = false
     progressRef.current.total = selectedFiles.length
     try {
@@ -81,7 +81,7 @@ export function DenoiserPage() {
         progressRef.current.index = i
         setProgress((i / selectedFiles.length) * 100)
         const input = selectedFiles[i]
-        setStatus(`Processando ${i + 1} de ${selectedFiles.length}...`)
+        setStatus(`Removendo ruído ${i + 1} de ${selectedFiles.length}...`)
         const output = await window.videoApi.resolveOutputPath({
           input,
           vadThreshold: String(params.vadThreshold),
@@ -104,7 +104,7 @@ export function DenoiserPage() {
           return
         }
         if (!result.success) {
-          throw new Error(result.error ?? 'Falha no processamento')
+          throw new Error(result.error ?? 'Falha ao remover ruído')
         }
         setProgress(((i + 1) / selectedFiles.length) * 100)
       }
@@ -191,12 +191,12 @@ export function DenoiserPage() {
         <Alert variant="destructive">
           <AlertDescription>
             O binário <code>melt</code> (MLT) não foi encontrado no sistema. Instale o MLT e o plugin LADSPA librnnoise
-            (ID 9354877) antes de processar. Consulte o checklist do PLANO_ELECTRON_MLT.md.
+            (ID 9354877) antes de remover ruído. Consulte o checklist do PLANO_ELECTRON_MLT.md.
           </AlertDescription>
         </Alert>
       )}
       <div className="flex flex-col gap-4">
-        <h1 className="text-2xl font-bold tracking-tight">Processamento de áudio</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Remover ruído</h1>
         <DropZone
           onFileSelected={handleFileSelected}
           onFileRemove={handleFileRemove}

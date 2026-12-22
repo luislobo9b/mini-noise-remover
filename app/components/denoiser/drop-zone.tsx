@@ -73,7 +73,7 @@ export function DropZone({ onFileSelected, onFileRemove, selectedFiles, disabled
           {isDragActive ? (
             <>
               <span className="text-primary font-medium mb-2 text-base">Solte os arquivos aqui</span>
-              <span className="text-base text-muted-foreground">Largue para processar</span>
+              <span className="text-base text-muted-foreground">Largue para remover ruído</span>
             </>
           ) : (
             <>
