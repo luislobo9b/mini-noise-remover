@@ -59,9 +59,6 @@ export function DropZone({ onFileSelected, onFileRemove, selectedFiles, disabled
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center gap-1">
-        <span className="text-sm font-medium">Arquivo de entrada</span>
-      </div>
       <div
         onClick={handleBrowse}
         onDragOver={handleDragOver}

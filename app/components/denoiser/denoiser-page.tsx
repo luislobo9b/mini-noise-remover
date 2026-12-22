@@ -185,9 +185,7 @@ export function DenoiserPage() {
         </Alert>
       )}
       <div className="flex flex-col gap-4">
-        <div className="flex items-center gap-1">
-          <span className="text-sm font-medium">Processamento de áudio</span>
-        </div>
+        <h1 className="text-2xl font-bold tracking-tight">Processamento de áudio</h1>
         <DropZone
           onFileSelected={handleFileSelected}
           onFileRemove={handleFileRemove}
