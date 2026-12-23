@@ -104,7 +104,10 @@ export function DropZone({ onFileSelected, onFileRemove, selectedFiles, thumbnai
       <Separator orientation="horizontal" className="w-full" />
       {selectedFiles.length > 0 ? (
         <div className="space-y-2">
-          <ScrollArea type="always" className="h-[175px] w-full">
+          <ScrollArea
+            type="always"
+            className="w-full max-h-[350px] [&_[data-slot=scroll-area-viewport]]:!h-auto [&_[data-slot=scroll-area-viewport]]:max-h-[350px]"
+          >
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2">
               {selectedFiles.map((path) => {
                 const isHovered = hoveredFile === path
