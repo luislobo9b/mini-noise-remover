@@ -40,7 +40,7 @@ export function WindowFrame({ title, children }: { title?: string; children: Rea
   return (
     <div
       className={cn(
-        'flex h-screen flex-col overflow-hidden bg-background text-foreground',
+        'relative flex h-screen flex-col overflow-hidden bg-background text-foreground',
         !isMaximized && 'rounded-2xl border border-border'
       )}
     >
