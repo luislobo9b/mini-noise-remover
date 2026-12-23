@@ -106,6 +106,8 @@ const resources = {
               medium: 'Medium reductions are ideal when seeking balance between voice and background.',
               aggressive:
                 'Aggressive reductions may slightly compromise the audio. Compare with medium reduction to choose the best option.',
+              sameAsAdvanced: 'This is exactly the same value as the VAD Threshold in advanced mode.',
+              maxClamp: 'The maximum value is 99%; setting 100% will send 99%.',
             },
           },
           vadThreshold: {
@@ -423,6 +425,8 @@ const resources = {
               medium: 'Reduções médias são ideais quando você busca equilíbrio entre a voz e o fundo.',
               aggressive:
                 'Reduções agressivas podem comprometer um pouco o áudio. Compare com a redução média para escolher a melhor opção.',
+              sameAsAdvanced: 'É exatamente o mesmo valor do VAD Threshold do modo avançado.',
+              maxClamp: 'O valor máximo é 99%; colocando 100%, o valor enviado será 99%.',
             },
           },
           vadThreshold: {

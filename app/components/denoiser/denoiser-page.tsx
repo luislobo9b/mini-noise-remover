@@ -150,7 +150,7 @@ export function DenoiserPage() {
         })
         const output = await window.videoApi.resolveOutputPath({
           input,
-          vadThreshold: String(params.vadThreshold),
+          vadThreshold: String(Math.min(99, params.vadThreshold)),
         })
         if (cancelledRef.current) {
           setStatus(selectedStatus(selectedFiles.length))
@@ -160,7 +160,7 @@ export function DenoiserPage() {
           input,
           output,
           params: {
-            vadThreshold: String(params.vadThreshold),
+            vadThreshold: String(Math.min(99, params.vadThreshold)),
             vadGracePeriod: String(params.vadGracePeriod),
             retroactiveVadGracePeriod: String(params.retroactiveVadGracePeriod),
           },

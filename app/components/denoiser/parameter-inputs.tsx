@@ -23,15 +23,14 @@ interface ParameterInputsProps {
 
 type Mode = 'basic' | 'advanced'
 
-// Basic "Reduzir ruído" (0-100%) maps to VAD Threshold (50-99%).
-// 0%  -> VAD 50%  (no reduction)
-// 100% -> VAD 99% (aggressive)
+// Basic "Reduzir ruído" (0-100%) maps directly to VAD Threshold (0-99%).
+// Slider allows 100, but the value sent to the CLI is clamped to 99.
 function noiseReductionToVadThreshold(value: number): number {
-  return Math.round(50 + (value / 100) * 49)
+  return Math.min(99, Math.round(value))
 }
 
 function vadThresholdToNoiseReduction(value: number): number {
-  return Math.round(Math.max(0, Math.min(100, ((value - 50) / 49) * 100)))
+  return Math.round(Math.max(0, Math.min(100, value)))
 }
 
 const LEVEL_ROWS: { range: string; key: string }[] = [
@@ -165,33 +164,36 @@ export function ParameterInputs({ params, onParamsChange, disabled }: ParameterI
   const [vadGracePeriod, setVadGracePeriod] = useState(params.vadGracePeriod)
   const [retroactiveVadGracePeriod, setRetroactiveVadGracePeriod] = useState(params.retroactiveVadGracePeriod)
 
-  const effectiveVadThreshold = mode === 'basic' ? noiseReductionToVadThreshold(noiseReduction) : vadThreshold
-
-  const emit = useCallback(() => {
-    onParamsChange({
-      vadThreshold: effectiveVadThreshold,
-      vadGracePeriod,
-      retroactiveVadGracePeriod,
-    })
-  }, [effectiveVadThreshold, vadGracePeriod, retroactiveVadGracePeriod, onParamsChange])
-
   const handleNoiseReductionChange = useCallback(
     (value: number) => {
       setNoiseReduction(value)
-      emit()
+      onParamsChange({
+        vadThreshold: Math.min(99, noiseReductionToVadThreshold(value)),
+        vadGracePeriod: 500,
+        retroactiveVadGracePeriod: 0,
+      })
     },
-    [emit]
+    [onParamsChange]
   )
 
   const handleModeChange = useCallback(
     (next: Mode) => {
       setMode(next)
       if (next === 'basic') {
-        setNoiseReduction(vadThresholdToNoiseReduction(vadThreshold))
+        onParamsChange({
+          vadThreshold: Math.min(99, noiseReductionToVadThreshold(noiseReduction)),
+          vadGracePeriod: 500,
+          retroactiveVadGracePeriod: 0,
+        })
+      } else {
+        onParamsChange({
+          vadThreshold: Math.min(99, vadThreshold),
+          vadGracePeriod,
+          retroactiveVadGracePeriod,
+        })
       }
-      emit()
     },
-    [vadThreshold, emit]
+    [noiseReduction, vadThreshold, vadGracePeriod, retroactiveVadGracePeriod, onParamsChange]
   )
 
   return (
@@ -214,8 +216,8 @@ export function ParameterInputs({ params, onParamsChange, disabled }: ParameterI
                   <TooltipTrigger asChild>
                     <HelpCircle className="size-3.5 text-muted-foreground cursor-help" />
                   </TooltipTrigger>
-                  <TooltipContent className="max-w-[300px] text-sm">
-                    <div className="space-y-2 text-left">
+                  <TooltipContent className="max-w-[500px] text-sm text-left">
+                    <div className="space-y-2">
                       {LEVEL_ROWS.map((row) => (
                         <div key={row.key} className="flex justify-between text-xs">
                           <span>{row.range}</span>
@@ -223,12 +225,16 @@ export function ParameterInputs({ params, onParamsChange, disabled }: ParameterI
                         </div>
                       ))}
                       <Separator orientation="horizontal" className="w-full mb-1" />
-                      <div className="text-xs leading-relaxed">
-                        {t('denoiser.params.noiseReduction.info.small')}
-                        <br />
-                        {t('denoiser.params.noiseReduction.info.medium')}
-                        <br />
-                        {t('denoiser.params.noiseReduction.info.aggressive')}
+                      <div className="space-y-1 text-xs leading-relaxed">
+                        <p>
+                          {t('denoiser.params.noiseReduction.info.small')}{' '}
+                          {t('denoiser.params.noiseReduction.info.medium')}{' '}
+                          {t('denoiser.params.noiseReduction.info.aggressive')}
+                        </p>
+                        <p>
+                          {t('denoiser.params.noiseReduction.info.sameAsAdvanced')}{' '}
+                          {t('denoiser.params.noiseReduction.info.maxClamp')}
+                        </p>
                       </div>
                     </div>
                   </TooltipContent>
@@ -262,7 +268,11 @@ export function ParameterInputs({ params, onParamsChange, disabled }: ParameterI
             suffix="%"
             onChange={(v) => {
               setVadThreshold(v)
-              emit()
+              onParamsChange({
+                vadThreshold: Math.min(99, v),
+                vadGracePeriod,
+                retroactiveVadGracePeriod,
+              })
             }}
             disabled={disabled}
           />
@@ -278,7 +288,11 @@ export function ParameterInputs({ params, onParamsChange, disabled }: ParameterI
             suffix={` ${t('denoiser.params.suffix.ms')}`}
             onChange={(v) => {
               setVadGracePeriod(v)
-              emit()
+              onParamsChange({
+                vadThreshold: Math.min(99, mode === 'basic' ? noiseReductionToVadThreshold(noiseReduction) : vadThreshold),
+                vadGracePeriod: v,
+                retroactiveVadGracePeriod,
+              })
             }}
             disabled={disabled}
           />
@@ -294,7 +308,11 @@ export function ParameterInputs({ params, onParamsChange, disabled }: ParameterI
             suffix={` ${t('denoiser.params.suffix.ms')}`}
             onChange={(v) => {
               setRetroactiveVadGracePeriod(v)
-              emit()
+              onParamsChange({
+                vadThreshold: Math.min(99, mode === 'basic' ? noiseReductionToVadThreshold(noiseReduction) : vadThreshold),
+                vadGracePeriod,
+                retroactiveVadGracePeriod: v,
+              })
             }}
             disabled={disabled}
           />
