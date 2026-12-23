@@ -84,7 +84,7 @@ export function DropZone({ onFileSelected, onFileRemove, selectedFiles, thumbnai
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         className={`
-          border-2 border-dashed rounded-lg p-8 flex flex-col items-center justify-center text-center transition-all duration-200
+          select-none border-2 border-dashed rounded-lg p-8 flex flex-col items-center justify-center text-center transition-all duration-200
           ${formatError ? 'border-destructive' : isDragActive ? 'bg-accent border-accent-foreground' : 'bg-secondary border-border hover:border-primary'}
           ${disabled ? 'opacity-50 pointer-events-none' : 'cursor-pointer'}
         `}
@@ -120,7 +120,7 @@ export function DropZone({ onFileSelected, onFileRemove, selectedFiles, thumbnai
                     onMouseEnter={() => setHoveredFile(path)}
                     onMouseLeave={() => setHoveredFile(null)}
                   >
-                    <div className="relative w-32 h-32 rounded-xl border border-border bg-background flex items-center justify-center">
+                    <div className="relative w-32 h-32 rounded-xl border border-border bg-background flex items-center justify-center select-none">
                       {thumbnailUrl ? (
                         <img
                           src={thumbnailUrl}

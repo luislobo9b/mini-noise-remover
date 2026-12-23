@@ -39,7 +39,7 @@ export function ProcessSection({
           {processing ? (
             <span className="relative z-10 grid w-full grid-cols-[1fr_auto_auto] items-center gap-2">
               <span />
-              <span className="w-[100px] text-left tabular-nums">
+              <span className="w-[100px] text-left tabular-nums select-text">
                 {progress.toFixed(2)}%{eta ? ` · ~${eta}` : ''}
               </span>
               <Loader2 className="size-4 animate-spin" />
