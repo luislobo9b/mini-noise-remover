@@ -218,7 +218,11 @@ ipcMain.handle(
           setProcessingActive(false)
           parseProgress(stderrBuffer)
           if (code !== 0) {
-            try { unlinkSync(tempOutput) } catch { /* ignore */ }
+            try {
+              unlinkSync(tempOutput)
+            } catch {
+              /* ignore */
+            }
           }
           if (code === 0) {
             try {
@@ -332,7 +336,8 @@ ipcMain.handle(
     const base = lastSep !== -1 ? input.slice(lastSep + 1) : input
     const name = lastDot > lastSep ? base.slice(0, lastDot - (lastSep + 1)) : base
     const ext = lastDot > lastSep ? base.slice(lastDot - (lastSep + 1)) : ''
-    const dir = lastSep !== -1 ? input.slice(0, lastSep + 1) : input.endsWith('\\') || input.endsWith('/') ? input : input + '\\'
+    const dir =
+      lastSep !== -1 ? input.slice(0, lastSep + 1) : input.endsWith('\\') || input.endsWith('/') ? input : input + '\\'
     let counter = 0
     let candidate = `${dir}${name}_denoised_${vadThreshold}${ext}`
     while (existsSync(candidate)) {

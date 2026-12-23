@@ -14,7 +14,15 @@ interface ProcessSectionProps {
   disabled: boolean
 }
 
-export function ProcessSection({ onProcess, onCancel, processing, progress, eta, status, disabled }: ProcessSectionProps) {
+export function ProcessSection({
+  onProcess,
+  onCancel,
+  processing,
+  progress,
+  eta,
+  status,
+  disabled,
+}: ProcessSectionProps) {
   const { t } = useTranslation()
   return (
     <div>

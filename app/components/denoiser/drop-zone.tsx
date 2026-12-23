@@ -39,7 +39,12 @@ export function DropZone({ onFileSelected, onFileRemove, selectedFiles, thumbnai
     if (!files.length) return
     const getPaths = window.videoApi?.getPathsForFiles
     const paths = getPaths ? getPaths(files) : []
-    console.log('[drop-zone] drop:', files.map((f) => f.name), 'paths:', paths)
+    console.log(
+      '[drop-zone] drop:',
+      files.map((f) => f.name),
+      'paths:',
+      paths
+    )
     const items = getAllowedMediaItems(files, paths)
     console.log('[drop-zone] items validos:', items.length)
     if (items.length) {
@@ -84,73 +89,76 @@ export function DropZone({ onFileSelected, onFileRemove, selectedFiles, thumbnai
           ${disabled ? 'opacity-50 pointer-events-none' : 'cursor-pointer'}
         `}
       >
-          {isDragActive ? (
-            <>
-              <span className="text-primary font-medium mb-2 text-base">{t('denoiser.drop.dragActive1')}</span>
-              <span className="text-base text-muted-foreground">{t('denoiser.drop.dragActive2')}</span>
-            </>
-          ) : (
-            <>
-              <span className="text-muted-foreground text-base">{t('denoiser.drop.inactive')}</span>
-            </>
-          )}
-        </div>
-        {formatError && <p className="text-sm text-destructive text-center">{formatError}</p>}
-        <Separator orientation="horizontal" className="w-full" />
-        {selectedFiles.length > 0 ? (
-          <div className="space-y-2">
-            <ScrollArea type="always" className="h-[175px] w-full">
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2">
-                {selectedFiles.map((path) => {
-                  const isHovered = hoveredFile === path
-                  const thumbnailUrl = thumbnailUrls.get(path)
-                  console.log('[drop-zone] render item:', path, 'thumbnail?', !!thumbnailUrl)
-                  return (
-                    <div
-                      key={path}
-                      className="min-w-0 flex flex-col items-center group"
-                      onMouseEnter={() => setHoveredFile(path)}
-                      onMouseLeave={() => setHoveredFile(null)}
-                    >
-                      <div className="relative w-32 h-32 rounded-xl border border-border bg-background flex items-center justify-center">
-                        {thumbnailUrl ? (
-                          <img
-                            src={thumbnailUrl}
-                            alt=""
-                            className="w-full h-full object-contain rounded-xl"
-                            decoding="async"
-                          />
-                        ) : (
-                          <FileVideo className="size-16 text-primary" />
-                        )}
-                        <span className="absolute bottom-1 right-1 text-[11px] font-bold text-muted-foreground uppercase">
-                          .{getFileExtension(path)}
-                        </span>
-                        {isHovered && !disabled && (
-                          <Button
-                            variant="destructive"
-                            size="icon-xs"
-                            className="absolute top-1 right-1 z-10 opacity-0 group-hover:opacity-100 transition-opacity"
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              onFileRemove(path)
-                            }}
-                            aria-label={t('denoiser.drop.remove', { name: basename(path) })}
-                          >
-                            <X className="size-3" />
-                          </Button>
-                        )}
-                      </div>
-                      <span className="mt-1.5 text-sm text-muted-foreground text-center break-words overflow-hidden w-full max-w-full" title={basename(path)}>
-                        {basename(path)}
-                      </span>
-                    </div>
-                  )
-                })}
-              </div>
-            </ScrollArea>
-          </div>
-        ) : null}
+        {isDragActive ? (
+          <>
+            <span className="text-primary font-medium mb-2 text-base">{t('denoiser.drop.dragActive1')}</span>
+            <span className="text-base text-muted-foreground">{t('denoiser.drop.dragActive2')}</span>
+          </>
+        ) : (
+          <>
+            <span className="text-muted-foreground text-base">{t('denoiser.drop.inactive')}</span>
+          </>
+        )}
       </div>
+      {formatError && <p className="text-sm text-destructive text-center">{formatError}</p>}
+      <Separator orientation="horizontal" className="w-full" />
+      {selectedFiles.length > 0 ? (
+        <div className="space-y-2">
+          <ScrollArea type="always" className="h-[175px] w-full">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2">
+              {selectedFiles.map((path) => {
+                const isHovered = hoveredFile === path
+                const thumbnailUrl = thumbnailUrls.get(path)
+                console.log('[drop-zone] render item:', path, 'thumbnail?', !!thumbnailUrl)
+                return (
+                  <div
+                    key={path}
+                    className="min-w-0 flex flex-col items-center group"
+                    onMouseEnter={() => setHoveredFile(path)}
+                    onMouseLeave={() => setHoveredFile(null)}
+                  >
+                    <div className="relative w-32 h-32 rounded-xl border border-border bg-background flex items-center justify-center">
+                      {thumbnailUrl ? (
+                        <img
+                          src={thumbnailUrl}
+                          alt=""
+                          className="w-full h-full object-contain rounded-xl"
+                          decoding="async"
+                        />
+                      ) : (
+                        <FileVideo className="size-16 text-primary" />
+                      )}
+                      <span className="absolute bottom-1 right-1 text-[11px] font-bold text-muted-foreground uppercase">
+                        .{getFileExtension(path)}
+                      </span>
+                      {isHovered && !disabled && (
+                        <Button
+                          variant="destructive"
+                          size="icon-xs"
+                          className="absolute top-1 right-1 z-10 opacity-0 group-hover:opacity-100 transition-opacity"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            onFileRemove(path)
+                          }}
+                          aria-label={t('denoiser.drop.remove', { name: basename(path) })}
+                        >
+                          <X className="size-3" />
+                        </Button>
+                      )}
+                    </div>
+                    <span
+                      className="mt-1.5 text-sm text-muted-foreground text-center break-words overflow-hidden w-full max-w-full"
+                      title={basename(path)}
+                    >
+                      {basename(path)}
+                    </span>
+                  </div>
+                )
+              })}
+            </div>
+          </ScrollArea>
+        </div>
+      ) : null}
+    </div>
   )
 }

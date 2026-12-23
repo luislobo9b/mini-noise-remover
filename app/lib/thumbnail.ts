@@ -55,7 +55,16 @@ async function extractVideoFrame(file: File): Promise<ThumbnailResult | null> {
       timeout(15000),
     ])
 
-    console.log('[thumbnail] vídeo carregado:', file.name, 'duracao=', video.duration, 'largura=', video.videoWidth, 'altura=', video.videoHeight)
+    console.log(
+      '[thumbnail] vídeo carregado:',
+      file.name,
+      'duracao=',
+      video.duration,
+      'largura=',
+      video.videoWidth,
+      'altura=',
+      video.videoHeight
+    )
 
     if (!video.duration || video.duration <= 0 || !isFinite(video.duration)) {
       console.warn('[thumbnail] vídeo sem duração válida:', file.name, video.duration)

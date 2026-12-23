@@ -36,9 +36,7 @@ export function Hero({ entry, onSelect }: { entry: StackEntry; onSelect: (id: st
           ))}
         </div>
 
-        <p className="mt-8 text-[14px] leading-relaxed text-muted-foreground/80">
-          {t('welcome.disposable')}
-        </p>
+        <p className="mt-8 text-[14px] leading-relaxed text-muted-foreground/80">{t('welcome.disposable')}</p>
 
         <button
           onClick={() => conveyor.web.openUrl(entry.docs)}

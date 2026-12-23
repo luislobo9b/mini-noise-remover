@@ -19,7 +19,6 @@ export function Titlebar({ title = 'Mini Noise Remover' }: { title?: string }) {
   const menuVisible = useWindowStore((s) => s.menuVisible)
   const isMac = platform === 'darwin'
 
-
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'F12') {

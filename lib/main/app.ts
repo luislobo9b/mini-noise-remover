@@ -10,10 +10,16 @@ export const windows = createWindowManager()
 let windowCount = 0
 let processingActive = false
 let closeConfirmed = false
-export function setProcessingActive(v: boolean) { processingActive = v }
-export function isProcessingActive() { return processingActive }
+export function setProcessingActive(v: boolean) {
+  processingActive = v
+}
+export function isProcessingActive() {
+  return processingActive
+}
 /** Libera o fechamento da janela (definido pelo renderer quando o usuário confirma a saída). */
-export function setCloseConfirmed(v: boolean) { closeConfirmed = v }
+export function setCloseConfirmed(v: boolean) {
+  closeConfirmed = v
+}
 
 /** Open a new tracked app window. `page` deep-links it onto an app page (via the URL hash). */
 export function openAppWindow(page?: string): BrowserWindow {

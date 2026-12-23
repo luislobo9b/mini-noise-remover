@@ -40,9 +40,7 @@ export function DemoPanel() {
           {t('welcome.demo.demoBranch')}
         </span>
         <h1 className="mt-3 text-2xl font-semibold tracking-tight">{t('welcome.demo.title')}</h1>
-        <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-          {t('welcome.demo.intro')}
-        </p>
+        <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{t('welcome.demo.intro')}</p>
       </div>
 
       <div className="grid gap-2.5 sm:grid-cols-2">
@@ -64,17 +62,13 @@ export function DemoPanel() {
         </div>
 
         <ol className="mt-2.5 space-y-1.5 text-[13px] leading-relaxed text-muted-foreground">
-          <Step n={1}>
-            {t('welcome.demo.step1')}
-          </Step>
+          <Step n={1}>{t('welcome.demo.step1')}</Step>
           <Step n={2}>{t('welcome.demo.step2')}</Step>
         </ol>
 
         <CommandBlock />
 
-        <p className="mt-3 text-[13px] leading-relaxed text-muted-foreground">
-          {t('welcome.demo.back')}
-        </p>
+        <p className="mt-3 text-[13px] leading-relaxed text-muted-foreground">{t('welcome.demo.back')}</p>
       </div>
     </div>
   )

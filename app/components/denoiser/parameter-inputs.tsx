@@ -198,8 +198,12 @@ export function ParameterInputs({ params, onParamsChange, disabled }: ParameterI
     <div className="space-y-3">
       <Tabs value={mode} onValueChange={handleModeChange}>
         <TabsList>
-          <TabsTrigger value="basic" className="cursor-pointer">{t('denoiser.tabs.basic')}</TabsTrigger>
-          <TabsTrigger value="advanced" className="cursor-pointer">{t('denoiser.tabs.advanced')}</TabsTrigger>
+          <TabsTrigger value="basic" className="cursor-pointer">
+            {t('denoiser.tabs.basic')}
+          </TabsTrigger>
+          <TabsTrigger value="advanced" className="cursor-pointer">
+            {t('denoiser.tabs.advanced')}
+          </TabsTrigger>
         </TabsList>
         <TabsContent value="basic" className="space-y-3">
           <div className="flex w-full items-center gap-4 h-9">

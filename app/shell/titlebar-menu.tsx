@@ -31,12 +31,12 @@ export function TitlebarMenu() {
           <button
             onClick={() => setOpenIndex(openIndex === i ? null : i)}
             onMouseEnter={() => openIndex !== null && setOpenIndex(i)}
-              className={cn(
-                'rounded px-2 py-1 text-[13px] cursor-pointer transition-colors',
-                openIndex === i
-                  ? 'bg-accent text-foreground'
-                  : 'text-foreground/70 hover:bg-accent/60 hover:text-foreground'
-              )}
+            className={cn(
+              'rounded px-2 py-1 text-[13px] cursor-pointer transition-colors',
+              openIndex === i
+                ? 'bg-accent text-foreground'
+                : 'text-foreground/70 hover:bg-accent/60 hover:text-foreground'
+            )}
           >
             {t(menu.label)}
           </button>

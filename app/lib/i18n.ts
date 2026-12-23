@@ -59,7 +59,8 @@ const resources = {
       // Denoiser
       denoiser: {
         title: 'Remove noise',
-        meltMissing: 'The melt binary (MLT) was not found on the system. Install MLT and the LADSPA librnnoise plugin (ID 9354877) before removing noise. See the checklist in PLANO_ELECTRON_MLT.md.',
+        meltMissing:
+          'The melt binary (MLT) was not found on the system. Install MLT and the LADSPA librnnoise plugin (ID 9354877) before removing noise. See the checklist in PLANO_ELECTRON_MLT.md.',
         status: {
           select: 'Select a file to start',
           noFiles: 'No file selected.',
@@ -101,7 +102,8 @@ const resources = {
             info: {
               small: 'Small reductions cause little loss of information.',
               medium: 'Medium reductions are ideal when seeking balance between voice and background.',
-              aggressive: 'Aggressive reductions may slightly compromise the audio. Compare with medium reduction to choose the best option.',
+              aggressive:
+                'Aggressive reductions may slightly compromise the audio. Compare with medium reduction to choose the best option.',
             },
           },
           vadThreshold: {
@@ -135,14 +137,18 @@ const resources = {
       // Welcome
       welcome: {
         title: 'Mini Noise Remover starter kit!',
-        subtitle: '{{tagline}}. The window, titlebar, menu, theming, and a fully typed bridge between processes are already working. Everything past that is yours.',
-        disposable: 'This screen is the one part meant to be thrown away. Delete app/components/welcome and the <Welcome /> line in app.tsx for an empty window.',
+        subtitle:
+          '{{tagline}}. The window, titlebar, menu, theming, and a fully typed bridge between processes are already working. Everything past that is yours.',
+        disposable:
+          'This screen is the one part meant to be thrown away. Delete app/components/welcome and the <Welcome /> line in app.tsx for an empty window.',
         docs: 'Documentation',
         demo: {
           title: 'See the whole thing running',
-          intro: 'The same shell you are looking at, with a page per primitive. Each one is a working feature rather than a snippet.',
+          intro:
+            'The same shell you are looking at, with a page per primitive. Each one is a working feature rather than a snippet.',
           howTo: 'How to get there',
-          step1: 'Close this window, then stop the dev server with Ctrl + C in the terminal running it. Switching branches underneath a running build leaves it half rebuilt.',
+          step1:
+            'Close this window, then stop the dev server with Ctrl + C in the terminal running it. Switching branches underneath a running build leaves it half rebuilt.',
           step2: 'Run these three commands. The demo branch carries extra dependencies, hence the install.',
           back: 'Nothing is lost by looking. Everything on this branch is on that one too, and git switch main brings you back the same way.',
           demoBranch: 'demo branch',
@@ -169,9 +175,15 @@ const resources = {
               'The split matters: the renderer here runs sandboxed, and anything touching the filesystem, the native menu, or the window itself crosses a deliberate boundary to reach the main process.',
             ],
             highlights: [
-              { title: 'Web technologies', description: 'Build the interface with the DOM, CSS, and the tools you know' },
+              {
+                title: 'Web technologies',
+                description: 'Build the interface with the DOM, CSS, and the tools you know',
+              },
               { title: 'One codebase', description: 'The same source ships to macOS, Windows, and Linux' },
-              { title: 'Real system access', description: 'Files, menus, notifications, and windows, from the main process' },
+              {
+                title: 'Real system access',
+                description: 'Files, menus, notifications, and windows, from the main process',
+              },
             ],
           },
           react: {
@@ -208,8 +220,14 @@ const resources = {
               'In development the renderer hot-reloads in place, and editing main-process code restarts it automatically. In production everything is bundled and tree-shaken.',
             ],
             highlights: [
-              { title: 'Hot module replacement', description: 'Interface edits appear without losing the current state' },
-              { title: 'Three targets, one config', description: 'Main, preload, and renderer built from a single file' },
+              {
+                title: 'Hot module replacement',
+                description: 'Interface edits appear without losing the current state',
+              },
+              {
+                title: 'Three targets, one config',
+                description: 'Main, preload, and renderer built from a single file',
+              },
               { title: 'Optimised output', description: 'Assets and native dependencies handled for packaging' },
             ],
           },
@@ -221,12 +239,30 @@ const resources = {
               'Five primitives cover the surface: queries read, commands write, streams push chunks as they are produced, events push from main, and stores keep state live in every window at once. Anything arriving from the renderer is validated first, because a member that takes input has to declare its schema.',
             ],
             highlights: [
-              { title: 'Inferred, not written', description: 'The renderer imports one router type and gets the whole client' },
-              { title: 'Hooks, auto-keyed', description: 'useQuery, useMutation, useStream and useEvent, keyed by call path' },
-              { title: 'State across windows', description: 'Main owns it, every window mirrors it live, and it can persist' },
-              { title: 'Guards that narrow', description: 'Middleware on reusable bases, narrowing context for everything below' },
-              { title: 'Typed failures', description: 'Errors cross with a stable code, so you branch on code not strings' },
-              { title: 'Testable without Electron', description: 'createCaller runs procedures in process, middleware included' },
+              {
+                title: 'Inferred, not written',
+                description: 'The renderer imports one router type and gets the whole client',
+              },
+              {
+                title: 'Hooks, auto-keyed',
+                description: 'useQuery, useMutation, useStream and useEvent, keyed by call path',
+              },
+              {
+                title: 'State across windows',
+                description: 'Main owns it, every window mirrors it live, and it can persist',
+              },
+              {
+                title: 'Guards that narrow',
+                description: 'Middleware on reusable bases, narrowing context for everything below',
+              },
+              {
+                title: 'Typed failures',
+                description: 'Errors cross with a stable code, so you branch on code not strings',
+              },
+              {
+                title: 'Testable without Electron',
+                description: 'createCaller runs procedures in process, middleware included',
+              },
             ],
           },
           tailwind: {
@@ -265,7 +301,10 @@ const resources = {
             highlights: [
               { title: 'Three platforms', description: 'Separate scripts for macOS, Windows, and Linux targets' },
               { title: 'Configured already', description: 'electron-builder.yml ships with sane defaults to adjust' },
-              { title: 'Unpacked builds too', description: 'build:unpack produces a runnable directory for quick checks' },
+              {
+                title: 'Unpacked builds too',
+                description: 'build:unpack produces a runnable directory for quick checks',
+              },
             ],
           },
         },
@@ -335,7 +374,8 @@ const resources = {
       // Denoiser
       denoiser: {
         title: 'Remover ruído',
-        meltMissing: 'O binário melt (MLT) não foi encontrado no sistema. Instale o MLT e o plugin LADSPA librnnoise (ID 9354877) antes de remover ruído. Consulte o checklist do PLANO_ELECTRON_MLT.md.',
+        meltMissing:
+          'O binário melt (MLT) não foi encontrado no sistema. Instale o MLT e o plugin LADSPA librnnoise (ID 9354877) antes de remover ruído. Consulte o checklist do PLANO_ELECTRON_MLT.md.',
         status: {
           select: 'Selecione um arquivo para começar',
           noFiles: 'Nenhum arquivo selecionado.',
@@ -377,7 +417,8 @@ const resources = {
             info: {
               small: 'Reduções pequenas causam pouca perda de informação.',
               medium: 'Reduções médias são ideais quando você busca equilíbrio entre a voz e o fundo.',
-              aggressive: 'Reduções agressivas podem comprometer um pouco o áudio. Compare com a redução média para escolher a melhor opção.',
+              aggressive:
+                'Reduções agressivas podem comprometer um pouco o áudio. Compare com a redução média para escolher a melhor opção.',
             },
           },
           vadThreshold: {
@@ -411,14 +452,18 @@ const resources = {
       // Welcome
       welcome: {
         title: 'starter kit do Mini Noise Remover!',
-        subtitle: '{{tagline}}. A janela, a barra de título, o menu, a tematização e uma ponte totalmente tipada entre processos já estão funcionando. Tudo o que vier depois é seu.',
-        disposable: 'Esta tela é a única parte pensada para ser descartada. Delete app/components/welcome e a linha <Welcome /> em app.tsx para ter uma janela vazia.',
+        subtitle:
+          '{{tagline}}. A janela, a barra de título, o menu, a tematização e uma ponte totalmente tipada entre processos já estão funcionando. Tudo o que vier depois é seu.',
+        disposable:
+          'Esta tela é a única parte pensada para ser descartada. Delete app/components/welcome e a linha <Welcome /> em app.tsx para ter uma janela vazia.',
         docs: 'Documentação',
         demo: {
           title: 'Veja tudo funcionando',
-          intro: 'A mesma shell que você está vendo, com uma página por primitivo. Cada uma é um recurso funcional, não um trecho de código.',
+          intro:
+            'A mesma shell que você está vendo, com uma página por primitivo. Cada uma é um recurso funcional, não um trecho de código.',
           howTo: 'Como chegar lá',
-          step1: 'Feche esta janela e pare o servidor de desenvolvimento com Ctrl + C no terminal onde ele está rodando. Trocar de branch embaixo de um build em execução deixa ele pela metade.',
+          step1:
+            'Feche esta janela e pare o servidor de desenvolvimento com Ctrl + C no terminal onde ele está rodando. Trocar de branch embaixo de um build em execução deixa ele pela metade.',
           step2: 'Execute estes três comandos. O branch demo tem dependências extras, daí a instalação.',
           back: 'Não se perde nada ao olhar. Tudo que está neste branch está naquele também, e git switch main traz você de volta do mesmo jeito.',
           demoBranch: 'branch demo',
@@ -445,9 +490,18 @@ const resources = {
               'A divisão importa: o renderizador aqui é executado em sandbox, e qualquer coisa que toque no sistema de arquivos, no menu nativo ou na janela em si cruza um limite deliberado para alcançar o processo principal.',
             ],
             highlights: [
-              { title: 'Tecnologias web', description: 'Construa a interface com o DOM, CSS e as ferramentas que você conhece' },
-              { title: 'Uma base de código', description: 'O mesmo código-fonte é enviado para macOS, Windows e Linux' },
-              { title: 'Acesso real ao sistema', description: 'Arquivos, menus, notificações e janelas, a partir do processo principal' },
+              {
+                title: 'Tecnologias web',
+                description: 'Construa a interface com o DOM, CSS e as ferramentas que você conhece',
+              },
+              {
+                title: 'Uma base de código',
+                description: 'O mesmo código-fonte é enviado para macOS, Windows e Linux',
+              },
+              {
+                title: 'Acesso real ao sistema',
+                description: 'Arquivos, menus, notificações e janelas, a partir do processo principal',
+              },
             ],
           },
           react: {
@@ -458,9 +512,18 @@ const resources = {
               'Componentes mantêm marcação, comportamento e estilo relacionados em um só lugar, o que torna uma tela como esta removível em uma única pasta.',
             ],
             highlights: [
-              { title: 'Modelo de componentes', description: 'Peças encapsuladas que possuem seu estado e se compõem livremente' },
-              { title: 'Declarativo', description: 'Descreva o resultado que você quer; o React reconcilia a diferença' },
-              { title: 'Ecossistema amplo', description: 'Roteamento, busca de dados e animação estão a um pacote de distância' },
+              {
+                title: 'Modelo de componentes',
+                description: 'Peças encapsuladas que possuem seu estado e se compõem livremente',
+              },
+              {
+                title: 'Declarativo',
+                description: 'Descreva o resultado que você quer; o React reconcilia a diferença',
+              },
+              {
+                title: 'Ecossistema amplo',
+                description: 'Roteamento, busca de dados e animação estão a um pacote de distância',
+              },
             ],
           },
           typescript: {
@@ -471,8 +534,14 @@ const resources = {
               'Compensa mais no limite entre processos, onde um erro de digitação no nome de um canal falharia silenciosamente em tempo de execução sem nada para pegá-lo.',
             ],
             highlights: [
-              { title: 'Pego no build', description: 'O npm run typecheck falha antes de um build quebrado ser enviado' },
-              { title: 'O editor conhece a forma', description: 'Conclusão e renomeação funcionam através dos limites entre processos' },
+              {
+                title: 'Pego no build',
+                description: 'O npm run typecheck falha antes de um build quebrado ser enviado',
+              },
+              {
+                title: 'O editor conhece a forma',
+                description: 'Conclusão e renomeação funcionam através dos limites entre processos',
+              },
               { title: 'Inferência primeiro', description: 'A maioria dos tipos é derivada, não escrita à mão' },
             ],
           },
@@ -484,8 +553,14 @@ const resources = {
               'Em desenvolvimento o renderizador recarrega no lugar, e editar código do processo principal reinicia automaticamente. Em produção tudo é empacotado e tree-shaken.',
             ],
             highlights: [
-              { title: 'Substituição de módulo a quente', description: 'Edições na interface aparecem sem perder o estado atual' },
-              { title: 'Três alvos, uma configuração', description: 'Main, preload e renderer construídos a partir de um único arquivo' },
+              {
+                title: 'Substituição de módulo a quente',
+                description: 'Edições na interface aparecem sem perder o estado atual',
+              },
+              {
+                title: 'Três alvos, uma configuração',
+                description: 'Main, preload e renderer construídos a partir de um único arquivo',
+              },
               { title: 'Saída otimizada', description: 'Ativos e dependências nativas tratados para empacotamento' },
             ],
           },
@@ -497,12 +572,30 @@ const resources = {
               'Cinco primitivos cobrem a superfície: queries leem, comandos escrevem, streams empurram pedaços à medida que são produzidos, eventos empurram do main, e stores mantêm o estado ao vivo em cada janela de uma vez. Qualquer coisa que chegue do renderer é validada primeiro, porque um membro que recebe entrada precisa declarar seu esquema.',
             ],
             highlights: [
-              { title: 'Inferido, não escrito', description: 'O renderer importa um tipo de router e recebe o cliente inteiro' },
-              { title: 'Hooks com chave automática', description: 'useQuery, useMutation, useStream e useEvent, chaveados pelo caminho da chamada' },
-              { title: 'Estado entre janelas', description: 'O main é dono, toda janela espelha ao vivo, e pode persistir' },
-              { title: 'Guardas que estreitam', description: 'Middleware em bases reutilizáveis, estreitando o contexto para tudo abaixo' },
-              { title: 'Falhas tipadas', description: 'Erros cruzam com um código estável, então você ramifica por código não por strings' },
-              { title: 'Testável sem Electron', description: 'createCaller executa procedimentos in-process, middleware incluído' },
+              {
+                title: 'Inferido, não escrito',
+                description: 'O renderer importa um tipo de router e recebe o cliente inteiro',
+              },
+              {
+                title: 'Hooks com chave automática',
+                description: 'useQuery, useMutation, useStream e useEvent, chaveados pelo caminho da chamada',
+              },
+              {
+                title: 'Estado entre janelas',
+                description: 'O main é dono, toda janela espelha ao vivo, e pode persistir',
+              },
+              {
+                title: 'Guardas que estreitam',
+                description: 'Middleware em bases reutilizáveis, estreitando o contexto para tudo abaixo',
+              },
+              {
+                title: 'Falhas tipadas',
+                description: 'Erros cruzam com um código estável, então você ramifica por código não por strings',
+              },
+              {
+                title: 'Testável sem Electron',
+                description: 'createCaller executa procedimentos in-process, middleware incluído',
+              },
             ],
           },
           tailwind: {
@@ -513,9 +606,15 @@ const resources = {
               'A paleta aqui é um conjunto de propriedades CSS customizadas, então temas claro e escuro são a mesma marcação lendo valores de token diferentes.',
             ],
             highlights: [
-              { title: 'Tokens de design', description: 'Cores definidas uma vez e tematizadas através de propriedades customizadas' },
+              {
+                title: 'Tokens de design',
+                description: 'Cores definidas uma vez e tematizadas através de propriedades customizadas',
+              },
               { title: 'Sem CSS morto', description: 'Apenas as classes realmente usadas chegam ao bundle' },
-              { title: 'Consistente por padrão', description: 'Escala de espaçamento e tipografia compartilhada em cada tela' },
+              {
+                title: 'Consistente por padrão',
+                description: 'Escala de espaçamento e tipografia compartilhada em cada tela',
+              },
             ],
           },
           shadcn: {
@@ -526,9 +625,15 @@ const resources = {
               'Eles são construídos sobre primitivos Radix, então tratamento de teclado, gerenciamento de foco e semântica para leitores de tela já estão corretos nas partes fáceis de errar.',
             ],
             highlights: [
-              { title: 'Seu para editar', description: 'O código-fonte vive no repositório, então mudanças são edições comuns' },
+              {
+                title: 'Seu para editar',
+                description: 'O código-fonte vive no repositório, então mudanças são edições comuns',
+              },
               { title: 'Acessível por baixo', description: 'O Radix gerencia foco, teclado e semântica ARIA' },
-              { title: 'Adicione apenas o que precisa', description: 'Puxe componentes adicionais um por um com a CLI' },
+              {
+                title: 'Adicione apenas o que precisa',
+                description: 'Puxe componentes adicionais um por um com a CLI',
+              },
             ],
           },
           builder: {
@@ -540,8 +645,14 @@ const resources = {
             ],
             highlights: [
               { title: 'Três plataformas', description: 'Scripts separados para alvos macOS, Windows e Linux' },
-              { title: 'Configurado já', description: 'O electron-builder.yml envia com padrões razoáveis para ajustar' },
-              { title: 'Builds desempacotados também', description: 'O build:unpack produz um diretório executável para verificações rápidas' },
+              {
+                title: 'Configurado já',
+                description: 'O electron-builder.yml envia com padrões razoáveis para ajustar',
+              },
+              {
+                title: 'Builds desempacotados também',
+                description: 'O build:unpack produz um diretório executável para verificações rápidas',
+              },
             ],
           },
         },

@@ -9,13 +9,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/app/components/ui/dialog'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/app/components/ui/select'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/app/components/ui/select'
 import { useThemeStore, type Theme } from '@/app/shell/theme-store'
 import { useLanguageStore, type Language } from '@/app/shell/i18n-store'
 
