@@ -43,7 +43,7 @@ export function Titlebar({ title = 'Mini Noise Remover' }: { title?: string }) {
 
       {/* Centered title. pointer-events-none so the drag region shows through. */}
       <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-        <span className="text-[13px] font-medium text-foreground/60">{title}</span>
+        <span className="text-sm font-medium text-foreground/75">{title}</span>
       </div>
 
       <div className="ml-auto flex items-center [-webkit-app-region:no-drag]">
