@@ -84,6 +84,8 @@ const resources = {
         process: {
           cancel: 'Cancel',
           removeNoise: 'Remove noise',
+          openFolder: 'Open file folder',
+          openFile: 'Open file',
         },
         tabs: {
           basic: 'Basic',
@@ -399,6 +401,8 @@ const resources = {
         process: {
           cancel: 'Cancelar',
           removeNoise: 'Remover ruído',
+          openFolder: 'Abrir pasta do arquivo',
+          openFile: 'Abrir arquivo',
         },
         tabs: {
           basic: 'Básico',

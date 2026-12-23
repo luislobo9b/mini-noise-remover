@@ -48,6 +48,7 @@ export function DenoiserPage() {
   const progressStartRef = useRef<number | null>(null)
   const cancelledRef = useRef(false)
   const [status, setStatus] = useState<DenoiserStatus>({ key: 'denoiser.status.select' })
+  const [lastOutputs, setLastOutputs] = useState<string[]>([])
   const statusText = status.params ? t(status.key, status.params) : t(status.key)
   const [meltAvailable, setMeltAvailable] = useState<boolean | null>(null)
 
@@ -72,6 +73,7 @@ export function DenoiserPage() {
       setSelectedFiles(nextFiles)
       setProgress(0)
       setEta(null)
+      setLastOutputs([])
       progressStartRef.current = null
       setStatus(selectedStatus(nextFiles.length))
       items.forEach(({ path, file }) => {
@@ -97,7 +99,7 @@ export function DenoiserPage() {
           })
       })
     },
-    [selectedFiles]
+    [selectedFiles, selectedStatus]
   )
 
   const handleFileRemove = useCallback(
@@ -111,6 +113,7 @@ export function DenoiserPage() {
       })
       const next = selectedFiles.filter((p) => p !== path)
       setSelectedFiles(next)
+      setLastOutputs([])
       setStatus(selectedStatus(next.length))
     },
     [selectedFiles, thumbnailUrls, selectedStatus]
@@ -126,10 +129,12 @@ export function DenoiserPage() {
     setProcessing(true)
     setProgress(0)
     setEta(null)
+    setLastOutputs([])
     progressStartRef.current = null
     setStatus({ key: 'denoiser.status.processing' })
     cancelledRef.current = false
     progressRef.current.total = selectedFiles.length
+    const outputs: string[] = []
     try {
       for (let i = 0; i < selectedFiles.length; i++) {
         if (cancelledRef.current) {
@@ -172,10 +177,13 @@ export function DenoiserPage() {
           )
           return
         }
+        if (result.output) outputs.push(result.output)
         setProgress(((i + 1) / selectedFiles.length) * 100)
       }
-      if (!cancelledRef.current)
-        setStatus({ key: 'denoiser.status.completed', params: { count: selectedFiles.length } })
+      if (!cancelledRef.current) {
+        setLastOutputs(outputs)
+        setStatus({ key: 'denoiser.status.completed', params: { count: outputs.length } })
+      }
     } catch (err: any) {
       if (cancelledRef.current) {
         setStatus(selectedStatus(selectedFiles.length))
@@ -191,7 +199,7 @@ export function DenoiserPage() {
       setEta(null)
       cancelledRef.current = false
     }
-  }, [selectedFiles, processing, params])
+  }, [selectedFiles, processing, params, selectedStatus])
 
   const handleCancel = useCallback(() => {
     cancelledRef.current = true
@@ -200,6 +208,18 @@ export function DenoiserPage() {
     setEta(null)
     setStatus({ key: 'denoiser.status.canceling' })
   }, [])
+
+  const handleOpenFolder = useCallback(async () => {
+    const target = lastOutputs[0]
+    if (!target || !window.videoApi?.showInFolder) return
+    await window.videoApi.showInFolder(target)
+  }, [lastOutputs])
+
+  const handleOpenFile = useCallback(async () => {
+    const target = lastOutputs[0]
+    if (!target || !window.videoApi?.openPath) return
+    await window.videoApi.openPath(target)
+  }, [lastOutputs])
 
   // Aviso ao fechar com processos em andamento.
   useEffect(() => {
@@ -268,11 +288,15 @@ export function DenoiserPage() {
         <ProcessSection
           onProcess={handleProcess}
           onCancel={handleCancel}
+          onOpenFolder={handleOpenFolder}
+          onOpenFile={handleOpenFile}
           processing={processing}
           progress={progress}
           eta={eta}
           status={statusText}
           disabled={disabled}
+          completed={lastOutputs.length > 0}
+          completedSingle={lastOutputs.length === 1}
         />
       </div>
       <CloseConfirmationDialog />

@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, dialog } from 'electron'
+import { app, BrowserWindow, ipcMain, dialog, shell } from 'electron'
 import { electronApp, optimizer } from '@electron-toolkit/utils'
 import { openAppWindow } from './app'
 import { setProcessingActive } from './app'
@@ -19,19 +19,13 @@ interface DenoiseParams {
 }
 
 // Caminhos onde o melt pode estar.
-// Em desenvolvimento (npm run dev), app.getAppPath() aponta para a raiz do projeto e os binários estão em resources/mlt/.
-// Em produção (app empacotado), process.resourcesPath aponta para resources/ (onde electron-builder coloca extraResources),
-// então os binários estão diretamente em mlt/ dentro de resourcesPath.
+// Dev: <project>/resources/mlt (fonte no repo).
+// Prod: <resourcesPath>/mlt (copiado por electron-builder extraResources).
 function mltRoot(): string {
-  const devRoot = app.getAppPath()
-  const prodRoot = process.resourcesPath
-  if (devRoot) {
-    return join(devRoot, 'resources', 'mlt')
+  if (app.isPackaged) {
+    return join(process.resourcesPath, 'mlt')
   }
-  if (prodRoot) {
-    return join(prodRoot, 'mlt')
-  }
-  return ''
+  return join(app.getAppPath(), 'resources', 'mlt')
 }
 
 function meltPaths(): string[] {
@@ -117,7 +111,7 @@ ipcMain.handle(
     setProcessingActive(true)
     console.log(`[process-video] input=${input} output=${output} params=${JSON.stringify(params)}`)
     return new Promise<{ success: boolean; output?: string; previewUrl?: string; error?: string }>(
-      (resolve, reject) => {
+      (resolve) => {
         const tempDir = mkdtempSync(join(tmpdir(), 'denoiser-'))
         const useTemp = isNonAscii(input) || isNonAscii(output)
         const tempInput = useTemp ? join(tempDir, `${randomUUID()}${fileExt(input)}`) : input
@@ -160,7 +154,7 @@ ipcMain.handle(
             cleanup()
             const msg = `Não foi possível ler o arquivo de entrada: ${serializeError(err)}`
             console.error('[process-video] copy input error:', msg)
-            reject({ success: false, error: msg })
+            resolve({ success: false, error: msg })
             return
           }
         }
@@ -210,7 +204,7 @@ ipcMain.handle(
           cleanup()
           const msg = `Não foi possível executar o melt. Detalhe: ${serializeError(err)}`
           console.error('[process-video] spawn error:', msg)
-          reject({ success: false, error: msg })
+          resolve({ success: false, error: msg })
         })
         proc.on('close', (code) => {
           currentProc = null
@@ -239,13 +233,13 @@ ipcMain.handle(
               cleanup()
               const msg = `Não foi possível salvar o resultado: ${serializeError(err)}`
               console.error('[process-video] copy output error:', msg)
-              reject({ success: false, error: msg })
+              resolve({ success: false, error: msg })
             }
           } else {
             cleanup()
             const msg = errOutput || `exit code ${code}`
             console.error('[process-video] melt falhou:', msg)
-            reject({ success: false, error: msg })
+            resolve({ success: false, error: msg })
           }
         })
       }
@@ -347,6 +341,22 @@ ipcMain.handle(
     return candidate
   }
 )
+
+ipcMain.handle('show-in-folder', async (_event, filePath: string) => {
+  if (typeof filePath !== 'string' || !filePath) return { success: false }
+  const resolved = pathResolve(filePath)
+  if (!existsSync(resolved)) return { success: false, error: 'not_found' }
+  shell.showItemInFolder(resolved)
+  return { success: true }
+})
+
+ipcMain.handle('open-path', async (_event, filePath: string) => {
+  if (typeof filePath !== 'string' || !filePath) return { success: false }
+  const resolved = pathResolve(filePath)
+  if (!existsSync(resolved)) return { success: false, error: 'not_found' }
+  const err = await shell.openPath(resolved)
+  return err ? { success: false, error: err } : { success: true }
+})
 
 ipcMain.handle('check-melt', async () => {
   const meltBin = findMelt()

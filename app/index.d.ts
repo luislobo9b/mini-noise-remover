@@ -56,6 +56,8 @@ interface VideoApi {
   }>
   resolveOutputPath: (payload: { input: string; vadThreshold: string }) => Promise<string>
   cancelProcess: () => Promise<{ success: boolean }>
+  showInFolder: (filePath: string) => Promise<{ success: boolean; error?: string }>
+  openPath: (filePath: string) => Promise<{ success: boolean; error?: string }>
   getPathsForFiles: (files: File[]) => string[]
   readFileAsBlob: (path: string) => Promise<Uint8Array | null>
   /** Notifica quando o fechamento da janela está pendente por causa de um processo em andamento. */

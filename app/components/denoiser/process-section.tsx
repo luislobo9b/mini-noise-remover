@@ -7,25 +7,33 @@ import { Loader2 } from 'lucide-react'
 interface ProcessSectionProps {
   onProcess: () => Promise<void>
   onCancel: () => void
+  onOpenFolder: () => Promise<void>
+  onOpenFile: () => Promise<void>
   processing: boolean
   progress: number
   eta: string | null
   status: string
   disabled: boolean
+  completed: boolean
+  completedSingle: boolean
 }
 
 export function ProcessSection({
   onProcess,
   onCancel,
+  onOpenFolder,
+  onOpenFile,
   processing,
   progress,
   eta,
   status,
   disabled,
+  completed,
+  completedSingle,
 }: ProcessSectionProps) {
   const { t } = useTranslation()
   return (
-    <div>
+    <div className="space-y-2">
       <div className="flex gap-2">
         <Button onClick={onProcess} disabled={disabled || processing} className="flex-1 relative overflow-hidden">
           {processing ? (
@@ -53,6 +61,18 @@ export function ProcessSection({
           </Button>
         )}
       </div>
+      {!processing && completed && (
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={onOpenFolder}>
+            {t('denoiser.process.openFolder')}
+          </Button>
+          {completedSingle && (
+            <Button variant="outline" onClick={onOpenFile}>
+              {t('denoiser.process.openFile')}
+            </Button>
+          )}
+        </div>
+      )}
     </div>
   )
 }
