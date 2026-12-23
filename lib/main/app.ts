@@ -33,6 +33,9 @@ export function openAppWindow(page?: string): BrowserWindow {
  * window can open straight onto a given route/view instead of the app's default.
  */
 export function createAppWindow(hash?: string): BrowserWindow {
+  const isWindows = process.platform === 'win32'
+  const isMac = process.platform === 'darwin'
+
   // Create the main window.
   const mainWindow = new BrowserWindow({
     width: 1100,
@@ -40,12 +43,29 @@ export function createAppWindow(hash?: string): BrowserWindow {
     minWidth: 720,
     minHeight: 520,
     show: false,
-    transparent: true,
-    backgroundColor: '#00000000',
+    // Transparency breaks native Aero Snap / Win+Arrow tiling on Windows frameless windows.
+    // Keep transparency on macOS for the hiddenInset rounded look; use opaque window on Windows.
+    transparent: !isWindows,
+    backgroundColor: isWindows ? '#08090a' : '#00000000',
     icon: appIcon,
-    frame: false,
-    titleBarStyle: 'hiddenInset',
+    ...(isWindows
+      ? {
+          // Windows: native caption buttons + Snap Layouts via titleBarOverlay (no custom buttons).
+          titleBarStyle: 'hidden' as const,
+          titleBarOverlay: {
+            // Matches the default dark titlebar; kept in sync at runtime by the renderer/theme.
+            color: '#0e1011',
+            symbolColor: '#f2f3f3',
+            height: 40,
+          },
+        }
+      : isMac
+        ? { frame: false, titleBarStyle: 'hiddenInset' as const }
+        : { frame: false }),
     title: 'Electron React App',
+    maximizable: true,
+    minimizable: true,
+    resizable: true,
     webPreferences: {
       preload: join(__dirname, '../preload/preload.js'),
       // The conveyor preload is sandbox-compatible (contextBridge + ipcRenderer only), so the

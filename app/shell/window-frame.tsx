@@ -17,6 +17,7 @@ export function WindowFrame({ title, children }: { title?: string; children: Rea
   const setFocused = useWindowStore((s) => s.setFocused)
   const setMaximized = useWindowStore((s) => s.setMaximized)
   const isMaximized = useWindowStore((s) => s.isMaximized)
+  const platform = useWindowStore((s) => s.platform)
   const effectiveTheme = useThemeStore((s) => s.effectiveTheme)
   const resolvedLanguage = useLanguageStore((s) => s.resolved)
 
@@ -41,7 +42,10 @@ export function WindowFrame({ title, children }: { title?: string; children: Rea
     <div
       className={cn(
         'relative flex h-screen flex-col overflow-hidden bg-background text-foreground',
-        !isMaximized && 'rounded-2xl border border-border'
+        // Rounded corners only when the OS window is actually transparent (macOS). On Windows the
+        // opaque window is required for native snap/Win+Arrow tiling, so skip rounding to avoid
+        // square-corner artifacts.
+        !isMaximized && platform !== 'win32' && 'rounded-2xl border border-border'
       )}
     >
       <Titlebar title={title} />

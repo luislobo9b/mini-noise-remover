@@ -3,6 +3,12 @@ import { z } from 'zod'
 import { defineModule, query, command, event } from '../init'
 import { createEmitter } from 'electron-conveyor/main'
 
+const TitleBarOverlaySchema = z.object({
+  color: z.string(),
+  symbolColor: z.string(),
+  height: z.number().optional(),
+})
+
 export const windowModule = defineModule({
   init: query(({ ctx }) => {
     const win = ctx.window
@@ -37,6 +43,17 @@ export const windowModule = defineModule({
     if (!win) return
     if (win.isMaximized()) win.unmaximize()
     else win.maximize()
+  }),
+
+  /** Update native title bar overlay (Windows WCO). No-op on platforms that don't support it. */
+  setTitleBarOverlay: command(TitleBarOverlaySchema, ({ ctx, input }) => {
+    const win = ctx.window
+    if (!win || process.platform !== 'win32') return
+    try {
+      win.setTitleBarOverlay(input)
+    } catch {
+      // setTitleBarOverlay may throw if overlay is not enabled for this window.
+    }
   }),
 
   // main → renderer push
