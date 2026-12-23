@@ -4,6 +4,8 @@
 
 > **Aplicativo desktop gratuito, leve e focado em supressão de ruído de áudio para Windows, macOS e Linux.**
 
+![Vibe Code](docs/label-vibe-code.webp)
+
 ![1. first view dark and light](docs/screenshots/1.%20first%20view%20dark%20and%20light.webp)
 
 ---
