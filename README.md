@@ -1,8 +1,8 @@
 🌐 [Português (Brasil)](README-PTBR.md)
 
-# Mini Noise Remover 🎙️✨
+# Mini Noise Remover
 
-> **Free, lightweight, and focused desktop audio noise suppression application for Windows, macOS, and Linux.**
+> **Free, lightweight, and focused desktop audio noise suppression application for Windows.**
 
 ![1. first view dark and light](docs/screenshots/1.%20first%20view%20dark%20and%20light.webp)
 
@@ -62,7 +62,7 @@ In many popular video editing applications, noise reduction features are locked 
 
 ### Build & Quality Tooling
 
-- **Packaging**: `electron-builder` targeting Windows (NSIS installer), macOS, and Linux.
+- **Packaging**: `electron-builder` targeting Windows (NSIS installer).
 - **Code Quality**: ESLint 9 + `typescript-eslint`, Prettier, `cross-env`, npm scripts with `package-lock.json`.
 
 ---
@@ -121,12 +121,6 @@ mini-noise-remover/
 
    # Build specifically for Windows (NSIS)
    npm run build:win
-
-   # Build specifically for macOS
-   npm run build:mac
-
-   # Build specifically for Linux
-   npm run build:linux
    ```
 
 ---

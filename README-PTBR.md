@@ -1,8 +1,8 @@
 🌐 [English](README.md)
 
-# Mini Noise Remover 🎙️✨
+# Mini Noise Remover
 
-> **Aplicativo desktop gratuito, leve e focado em supressão de ruído de áudio para Windows, macOS e Linux.**
+> **Aplicativo desktop gratuito, leve e focado em supressão de ruído de áudio para Windows.**
 
 ![Vibe Code](docs/label-vibe-code.webp)
 
@@ -64,7 +64,7 @@ Em muitos editores de vídeo populares, recursos de remoção de ruído são res
 
 ### Build e Qualidade
 
-- **Empacotamento**: `electron-builder` com alvo para Windows (instalador NSIS), macOS e Linux.
+- **Empacotamento**: `electron-builder` com alvo para Windows (instalador NSIS).
 - **Qualidade de Código**: ESLint 9 + `typescript-eslint`, Prettier, `cross-env`, scripts npm com `package-lock.json`.
 
 ---
@@ -123,12 +123,6 @@ mini-noise-remover/
 
    # Build específico para Windows (NSIS)
    npm run build:win
-
-   # Build específico para macOS
-   npm run build:mac
-
-   # Build específico para Linux
-   npm run build:linux
    ```
 
 ---
